@@ -10,14 +10,17 @@ const links = [
   { href: "/ueber-mich", label: "Über mich" },
 ];
 
+// Erster Teil der URL: "/projekte/projekt-01" gehört zum Bereich "projekte"
+const getBereich = (path: string) => path.split("/")[1];
+
 // Client Component, weil usePathname() die aktuelle URL im Browser liest
 export default function Navigation() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Hauptnavigation" className="flex gap-2">
+    <nav aria-label="Hauptnavigation" className="flex flex-col gap-3 sm:flex-row sm:gap-2">
       {links.map(({ href, label }) => {
-        const isCurrent = pathname === href;
+        const isCurrent = getBereich(pathname) === getBereich(href);
 
         return (
           <Button

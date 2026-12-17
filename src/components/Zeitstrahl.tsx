@@ -15,13 +15,13 @@ export default function Zeitstrahl({ nummer, anzahl }: ZeitstrahlProps) {
 
   if (nummer % 2 === 1) {
     return (
-      <div aria-hidden="true" className="absolute inset-0 -z-10">
+      <div aria-hidden="true" className="absolute inset-0 -z-10 hidden tablet:block">
         {isFirst ? (
           <div className={`${senkrecht} top-[34%] bottom-[36%]`} />
         ) : (
           <>
-            <div className={`${senkrecht} top-0 h-10`} />
-            <div className={`${senkrecht} top-42 bottom-[36%]`} />
+            <div className={`${senkrecht} top-0 h-6 desktop:h-10`} />
+            <div className={`${senkrecht} top-36 bottom-[36%] desktop:top-42`} />
           </>
         )}
         {!isLast && <div className={`${waagrecht} right-0 left-1/2`} />}
@@ -30,12 +30,12 @@ export default function Zeitstrahl({ nummer, anzahl }: ZeitstrahlProps) {
   }
 
   return (
-    <div aria-hidden="true" className="absolute inset-0 -z-10">
+    <div aria-hidden="true" className="absolute inset-0 -z-10 hidden tablet:block">
       <div className={`${waagrecht} right-1/2 left-0`} />
       {!isLast && (
         <>
-          <div className={`${senkrecht} top-[64%] bottom-37`} />
-          <div className={`${senkrecht} bottom-0 h-12`} />
+          <div className={`${senkrecht} top-[64%] bottom-29 desktop:bottom-37`} />
+          <div className={`${senkrecht} bottom-0 h-6 desktop:h-12`} />
         </>
       )}
     </div>

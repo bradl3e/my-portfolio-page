@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Breite UND Höhe, weil ein gedrehtes Handy so breit wie ein Tablet, aber sehr niedrig ist */
+@custom-variant phone-landscape (@media (width >= 40rem) and (height < 37.5rem));
+@custom-variant tablet (@media (width >= 48rem) and (height >= 37.5rem));
+@custom-variant desktop (@media (width >= 80rem) and (height >= 37.5rem));
+
 /* Design-Tokens aus dem Figma-Styleguide */
 @theme {
   /* Farben */
@@ -11,12 +16,19 @@
   --color-accent: #e08a63;
   --color-highlight: #63c9e0;
 
-  /* Schriftgrössen, jeweils mit Zeilenhöhe und Laufweite */
-  --text-display: 72px;
-  --text-display--line-height: 72px;
+  /* Schriftgrössen fürs Handy, jeweils mit Zeilenhöhe und Laufweite */
+  --text-hero: 48px;
+  --text-hero--line-height: 52px;
+  --text-hero--letter-spacing: -0.015em;
+  --text-display: 40px;
+  --text-display--line-height: 44px;
   --text-display--letter-spacing: -0.015em;
+  --text-title: 28px;
+  --text-title--line-height: 32px;
   --text-lead: 24px;
-  --text-lead--line-height: 34px;
+  --text-lead--line-height: 26px;
+  --text-small: 16px;
+  --text-small--line-height: 22px;
   --text-label: 13px;
   --text-label--line-height: 18px;
   --text-label--letter-spacing: 0.04em;
@@ -29,6 +41,28 @@
 
 /* Grundlage für die ganze Seite */
 @layer base {
+  /* Grössere Bildschirme überschreiben nur die Werte, die Klassen bleiben gleich */
+  :root {
+    @variant tablet {
+      --text-hero: 72px;
+      --text-hero--line-height: 72px;
+      --text-display: 56px;
+      --text-display--line-height: 56px;
+      --text-title: 32px;
+      --text-title--line-height: 36px;
+      --text-lead--line-height: 30px;
+    }
+    @variant desktop {
+      --text-display: 72px;
+      --text-display--line-height: 72px;
+      --text-title: 36px;
+      --text-title--line-height: 40px;
+      --text-lead--line-height: 34px;
+      --text-small: 14px;
+      --text-small--line-height: 20px;
+    }
+  }
+
   body {
     font-family: var(--font-mono);
     color: var(--color-primary);

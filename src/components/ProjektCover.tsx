@@ -9,7 +9,7 @@ export default function ProjektCover({ cover, nummer }: Readonly<Pick<Projekt, "
   }
 
   return (
-    <div className="flex size-full items-center justify-center bg-raised text-8xl tracking-tight text-secondary">
+    <div className="flex size-full items-center justify-center bg-raised text-5xl tracking-tight text-secondary tablet:text-7xl desktop:text-8xl">
       {nummer}
     </div>
   );

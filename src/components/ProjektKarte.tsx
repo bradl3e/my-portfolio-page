@@ -11,7 +11,7 @@ export default function ProjektKarte({ projekt }: Readonly<{ projekt: Projekt }>
           <ProjektCover cover={projekt.cover} nummer={projekt.nummer} />
         </div>
       </div>
-      <span className="text-label font-medium uppercase transition-colors group-hover:text-accent">
+      <span className="text-center text-label font-medium uppercase transition-colors group-hover:text-accent">
         {projekt.titel}
       </span>
     </Link>
