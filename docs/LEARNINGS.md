@@ -15,6 +15,7 @@ Hier halte ich fest, was ich beim Bau meiner Portfolio-Seite über Next.js, Reac
 11. [Der Lebenslauf als Zeitstrahl](#11-der-lebenslauf-als-zeitstrahl)
 12. [Über mich und 404-Seite](#12-über-mich-und-404-seite)
 13. [Responsive: Handy, Tablet, Desktop](#13-responsive-handy-tablet-desktop)
+14. [Motion: der Linie folgen](#14-motion-der-linie-folgen)
 
 ## 1. Server und Client Components
 
@@ -72,10 +73,11 @@ Importiert wird mit `@/`, zum Beispiel `@/data/projekte`. Das ist eine Abkürzun
 
 Über den Ordner `(main)` bin ich zuerst gestolpert. Die Klammern machen ihn zu einer **Route Group**: Er sortiert nur und kommt in der URL nicht vor. `app/(main)/page.tsx` ist also weiterhin die Startseite `/`. Der Name ist frei wählbar, nur die Klammern haben eine Bedeutung.
 
-Gebraucht wird er wegen der Navigation. Home, Projekte und Über mich haben sie ab Tablet-Grösse unten, die Projekt-Detailseiten und der Lebenslauf in meinem Figma-Prototyp nicht. Deshalb gibt es zwei Layouts:
+Gebraucht wird er wegen der Navigation. Home, Projekte und Über mich haben sie ab Tablet-Grösse unten, die Projekt-Detailseiten und der Lebenslauf in meinem Figma-Prototyp nicht. Deshalb gibt es mehrere Layouts:
 
 - `app/layout.tsx` gilt für alle Seiten und enthält `<html>`, `<body>` und die Schrift.
 - `app/(main)/layout.tsx` gilt nur für die Seiten in diesem Ordner und fügt die Navigation hinzu.
+- `app/lebenslauf/layout.tsx` hält den Zeitstrahl zusammen. Warum, steht in [Kapitel 14](#14-motion-der-linie-folgen).
 
 Quellen: [Project Structure](https://nextjs.org/docs/app/getting-started/project-structure), [Import-Alias](https://nextjs.org/docs/app/getting-started/installation#set-up-absolute-imports-and-module-path-aliases), [Route Groups](https://nextjs.org/docs/app/api-reference/file-conventions/route-groups), [Layouts and Pages](https://nextjs.org/docs/app/getting-started/layouts-and-pages)
 
@@ -237,11 +239,12 @@ Quellen: [`<dl>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/El
 
 ## 11. Der Lebenslauf als Zeitstrahl
 
-Der Lebenslauf hat fünf Stationen, durch die man mit „Zurück“ und „Weiter“ geht. Man könnte das mit `useState` auf einer einzigen Seite lösen. Hier hat aber jede Station eine eigene Adresse, zum Beispiel `/lebenslauf/3`. Das hat drei Vorteile:
+Der Lebenslauf hat fünf Stationen, durch die man mit „Zurück“ und „Weiter“ geht. Man könnte das mit `useState` auf einer einzigen Seite lösen. Hier hat aber jede Station eine eigene Adresse, zum Beispiel `/lebenslauf/3`. Das hat zwei Vorteile:
 
 - Der Zurück-Knopf des Browsers geht zur vorherigen Station.
 - Man kann eine bestimmte Station verlinken.
-- Es braucht kein `"use client"`. Die Nummer steht in der URL, und die Seite gibt sie als Prop an den `Stepper` und den `Zeitstrahl` weiter.
+
+Am Anfang kam der Lebenslauf so auch ganz ohne `"use client"` aus. Seit der Animation ist der Zeitstrahl eine Client Component, die Adressen sind aber geblieben.
 
 Technisch ist es dasselbe wie bei den Projekten: eine Vorlage `[station]`, und `generateStaticParams()` erzeugt die Seiten. Werte aus der URL sind immer Text, deshalb macht `Number()` daraus eine Zahl. Die Nummer steht nicht in `src/data/lebenslauf.ts`, sie ergibt sich aus der Reihenfolge. Füge ich eine Station ein, stimmt die Nummerierung automatisch.
 
@@ -249,17 +252,17 @@ Nur `/lebenslauf` ohne Nummer gibt es nicht. Eine Weiterleitung in der `next.con
 
 ### Die Linien
 
-Die Linien sind schmale `<div>` mit Hintergrundfarbe. Ein Bild oder SVG aus Figma hätte eine feste Grösse, die Linien müssen aber bei jedem Fenster bis zum Rand reichen. Darum sind sie mit `absolute` und Prozentwerten platziert. Auch der Kreis sitzt auf diesem Punkt, bei 64 % der Höhe, und der Text richtet sich nach dem Kreis. So bleibt alles zusammen. Die Werte wie `-top-[91px]` sind die Abstände aus Figma.
+Die Linien sind schmale `<div>` mit Hintergrundfarbe. Ein Bild oder SVG aus Figma hätte eine feste Grösse, die Linien müssen aber bei jedem Fenster bis zum Rand reichen. Darum sind sie mit `absolute` und Prozentwerten platziert. Auch der Kreis sitzt auf diesem Punkt, bei 64 % der Höhe, und der Text richtet sich nach dem Kreis. So bleibt alles zusammen. Die Werte wie `-mt-[91px]` sind die Abstände aus Figma.
 
-Im Design wechseln sich zwei Formen ab: Bei ungeraden Stationen steht der Text links, bei geraden rechts. Das prüft `nummer % 2 === 1`, also ob beim Teilen durch 2 ein Rest bleibt. So muss die Seite nicht in den Daten stehen.
+Im Design wechseln sich zwei Formen ab: Bei ungeraden Stationen steht der Text links, bei geraden rechts. Das prüft `index % 2 === 0`, also ob beim Teilen durch 2 kein Rest bleibt. Der Index zählt ab 0, Station 1 hat also den Index 0. So muss die Seite nicht in den Daten stehen.
 
-Beim Testen liess sich plötzlich kein Button mehr anklicken, obwohl alles richtig aussah. Der unsichtbare Kasten um die Linien lag über der ganzen Seite und fing die Klicks ab. Mit `-z-10` liegt er jetzt hinter dem Inhalt. `aria-hidden="true"` blendet ihn für Screenreader aus, weil die Linien nur Dekoration sind.
+Beim Testen liess sich plötzlich kein Button mehr anklicken, obwohl alles richtig aussah. Der unsichtbare Kasten um die Linien lag über der ganzen Seite und fing die Klicks ab. Darum haben Titel und Stepper `z-10` und liegen so über dem Kasten. Umgekehrt ginge es auch, dann könnte man aber den Text der Station nicht mehr markieren.
 
 Die Seite hat ab Tablet-Grösse eine Mindesthöhe, auf dem Desktop zum Beispiel `min-h-[768px]`. Sonst würde der Text bei kleinen Fenstern in den Stepper laufen. Dann scrollt man lieber ein wenig.
 
 ### Der Stepper
 
-Die Schritte sind eine `<ol>`, weil hier die Reihenfolge zählt. Der aktuelle Schritt hat `aria-current="step"`. Das ist der passende Wert für einen Schritt in einem Ablauf, in der Navigation ist es `"page"`. Tailwind kann direkt darauf reagieren: `aria-[current=step]:bg-accent` färbt den Kreis orange. Aussehen und Bedeutung hängen so am selben Attribut und können nicht auseinanderlaufen. Weil ein Screenreader sonst nur „3“ vorlesen würde, hat jeder Link ein `aria-label` wie „Station 3“.
+Die Schritte sind eine `<ol>`, weil hier die Reihenfolge zählt. Der aktuelle Schritt hat `aria-current="step"`. Das ist der passende Wert für einen Schritt in einem Ablauf, in der Navigation ist es `"page"`. Tailwind kann direkt darauf reagieren: `aria-[current=step]:text-canvas` färbt die Zahl dunkel. Aussehen und Bedeutung hängen so am selben Attribut und können nicht auseinanderlaufen. Weil ein Screenreader sonst nur „3“ vorlesen würde, hat jeder Link ein `aria-label` wie „Station 3“.
 
 Am Anfang gibt es kein „Zurück“ und am Ende kein „Weiter“. Die Buttons bleiben trotzdem sichtbar, damit der Stepper nicht springt. Ein Link kennt aber kein `disabled`, das gibt es nur bei Elementen wie `<button>`. Darum ist `href` beim `Button` jetzt freiwillig: Fehlt es, entsteht ein `<span>` mit `role="link"` und `aria-disabled="true"`. Man kann ihn nicht anklicken, und ein Screenreader erkennt ihn als deaktivierten Link.
 
@@ -345,3 +348,64 @@ Die Links selbst kommen aus derselben `Navigation` wie auf dem Desktop. Sie steh
 Auf dem Handy wäre der Zeitstrahl mit einer Station pro Seite mühsam. Deshalb zeigt `StationenListe` dort alle fünf Stationen untereinander, und der Stepper fällt weg. Der Text einer Station ist in beiden Fällen gleich, darum hat er eine eigene Komponente: `StationText`.
 
 Quellen: [Responsive Design](https://tailwindcss.com/docs/responsive-design), [Eigene Varianten](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-variants), [Theme-Variablen](https://tailwindcss.com/docs/theme), [Media Queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using), [useState](https://react.dev/reference/react/useState), [Layouts](https://nextjs.org/docs/app/getting-started/layouts-and-pages), [aria-expanded](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-expanded)
+
+## 14. Motion: der Linie folgen
+
+### Was sich bewegt
+
+Im Lebenslauf liegen alle Stationen auf einer grossen Karte, wie Stufen einer Treppe: ein Feld nach rechts, eines nach unten, wieder eines nach rechts. Die weisse Linie verbindet sie. Man sieht immer nur ein Feld, und bei „Weiter“ fährt der Ausschnitt der Linie nach. Der orange Kreis bleibt in der Mitte, die Karte schiebt sich unter ihm durch.
+
+Die Bewegung soll etwas erklären, nämlich dass die Stationen zusammenhängen. Springe ich von 1 auf 4, führt der Weg deshalb über 2 und 3 und nicht quer über die Karte.
+
+### Warum ein eigenes Layout
+
+Vorher stand alles in der `page.tsx`. Wechselt man die Seite, wird ihr Inhalt ersetzt, und der neue weiss nicht, wo der alte war. Ein Layout bleibt dagegen bestehen. Darum liegt der Zeitstrahl jetzt in `app/lebenslauf/layout.tsx`.
+
+Es darf nicht im Ordner `[station]` liegen, denn der steht für jede Station einzeln. Nur ein Layout darüber ist allen gemeinsam. Dort fehlt ihm aber die Nummer, weil ein Layout nur die Parameter bis zu seinem eigenen Ordner bekommt. Der Zeitstrahl holt sie mit `useParams()` aus der URL. Dadurch löst auch der Zurück-Knopf des Browsers die Fahrt aus.
+
+In der `page.tsx` bleiben die erlaubten Adressen, der Titel im Browser-Tab und die Liste fürs Handy. Ganz verzichten kann man auf sie nicht, weil erst eine `page.tsx` die Adresse erzeugt.
+
+### Eine Zahl für alles
+
+`weg` sagt, wo auf der Linie wir gerade sind. 1 ist Station 2, 2 ist Station 3, und 1.5 ist genau dazwischen. Ändert sich die Station, zählt `animate()` diese Zahl weich zum Ziel. `useTransform()` rechnet daraus die Position der Felder, des Kreises und der Markierung im Stepper:
+
+```tsx
+const kreisHoehe = useTransform(weg, [start, 0], ["34%", "64%"]);
+```
+
+Das heisst: Läuft `weg` vom Start bis 0, geht der Kreis von 34 % auf 64 % der Höhe. Danach bleibt er dort. Station 1 liegt bei -0.4, weil der Kreis zuerst die Linie hinunter bis zur Ecke muss, bevor sich die Karte bewegt.
+
+Man könnte auch jedes Teil einzeln mit `animate={{ x: … }}` bewegen. Dann müsste ich mir aber merken, von welcher Station man kommt, und bei schnellem Klicken würde die Karte schräg abkürzen. Mit einer einzigen Zahl geht das nicht: Jeder Wert von `weg` ist ein Punkt auf der Linie.
+
+`weg` ist ein `useMotionValue()` und kein `useState()`. Bei `useState` würde React die Komponente für jedes einzelne Bild der Animation neu rendern. Ein Motion Value ändert direkt das Element auf der Seite.
+
+Die Dauer hängt von der Strecke ab. Ein Schritt braucht etwa eine Sekunde, der Weg von 1 nach 5 rund zwei. Klickt man während der Fahrt, hält `fahrt.stop()` die alte an, und die neue beginnt dort, wo der Kreis gerade ist.
+
+### `style` ist hier kein Inline-Styling
+
+Eigentlich will ich kein `style` im Code. Motion Values übergibt man aber genau so, zum Beispiel `style={{ x, y }}`. Eine Tailwind-Klasse geht nicht, weil sich der Wert laufend ändert. Alles, was fest ist, steht weiterhin in den Klassen.
+
+### Aufteilung
+
+- `Zeitstrahl` hat `"use client"`, kennt den Weg und startet die Fahrt.
+- `ZeitstrahlFeld` ist eine Station mit ihrem Stück Linie. Jedes Feld braucht eigene Werte für `x` und `y`, und Hooks darf man nicht in einer Schleife aufrufen. Darum ist es eine eigene Komponente.
+- `ListenLinie` ist die Linie auf dem Handy. Nur dieses kleine Stück braucht `"use client"`, die Liste darum herum nicht.
+
+Die Positionen der Felder rechnet der Code aus der Reihenfolge aus. Kommt eine Station dazu, muss ich nur die Daten ergänzen.
+
+### Kleine Dinge
+
+- **Lücken in der Linie:** Hinter Titel und Stepper soll nichts durchlaufen. Vorher bestand die Linie dort aus zwei Stücken, jetzt würden diese Lücken mitfahren. Stattdessen macht `mask-zeitstrahl` in der `globals.css` die Karte an diesen Stellen durchsichtig. Einfach eine Farbe dahinterlegen ging nicht, weil man sonst den Galaxy-Hintergrund nicht mehr sieht.
+- **`overflow-clip`:** schneidet ab, was neben dem Ausschnitt liegt. Bei `overflow-hidden` könnte der Browser den Bereich trotzdem noch verschieben.
+- **`inert`:** Die anderen Stationen sind nur ausserhalb des Bildes, nicht weg. Ohne `inert` würde ein Screenreader alle fünf vorlesen.
+- **`delay-700` im Stepper:** Die neue Zahl wird erst dunkel, wenn die orange Markierung fast da ist. Sonst wäre sie kurz dunkel auf dunkel.
+
+### Auf dem Handy
+
+Dort ist der Lebenslauf eine Liste, also gibt es keine Fahrt. Die Linie wächst aber beim Scrollen nach unten. `useScroll()` sagt, wie weit ein Stück Linie schon im Fenster ist, und `scaleY` streckt es entsprechend. Die Spitze liegt bei 85 % der Fensterhöhe. Zuerst waren es 80 %, aber auf hohen Bildschirmen wie dem iPad mini wurde das letzte Stück nie ganz fertig, weil die Seite vorher zu Ende war.
+
+### Weniger Bewegung
+
+Manchen Leuten wird von grossen Bewegungen schwindlig. Sie können im Betriebssystem „Bewegung reduzieren“ einstellen. `useReducedMotion()` liest das aus, und die Dauer ist dann 0: Die Station wechselt sofort. Auf dem Handy ist die Linie mit `motion-reduce:transform-none!` von Anfang an fertig. Das `!` braucht es, weil Motion den Wert direkt ins Element schreibt und eine normale Klasse dagegen verliert.
+
+Quellen: [Layouts](https://nextjs.org/docs/app/api-reference/file-conventions/layout), [useParams](https://nextjs.org/docs/app/api-reference/functions/use-params), [Motion Values](https://motion.dev/docs/react-motion-value), [useTransform](https://motion.dev/docs/react-use-transform), [animate](https://motion.dev/docs/animate), [useScroll](https://motion.dev/docs/react-use-scroll), [useReducedMotion](https://motion.dev/docs/react-use-reduced-motion), [useEffect](https://react.dev/reference/react/useEffect), [Regeln für Hooks](https://react.dev/reference/rules/rules-of-hooks), [mask-image](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/mask-image), [Eigene Klassen mit `@utility`](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-utilities), [overflow](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overflow), [inert](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inert), [prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion), [Wichtig-Zeichen in Tailwind](https://tailwindcss.com/docs/styling-with-utility-classes#using-the-important-modifier)
