@@ -12,6 +12,7 @@ Hier halte ich fest, was ich beim Bau meiner Portfolio-Seite über Next.js, Reac
 8. [Titel und Beschreibung der Seite](#8-titel-und-beschreibung-der-seite)
 9. [Eine Vorlage für alle Projekte](#9-eine-vorlage-für-alle-projekte)
 10. [HTML, das auch ohne Design Sinn ergibt](#10-html-das-auch-ohne-design-sinn-ergibt)
+11. [Der Lebenslauf als Zeitstrahl](#11-der-lebenslauf-als-zeitstrahl)
 
 ## 1. Server und Client Components
 
@@ -229,3 +230,33 @@ Auch beim `alt`-Text kommt es auf den Inhalt an. Die Szene auf der Startseite ha
 In der Navigation sieht man die aktive Seite an der hellen Füllung. Damit das auch ohne Farbe klar ist, hat der Link zusätzlich `aria-current="page"`.
 
 Quellen: [`<dl>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dl), [`<nav>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/nav), [`alt` bei Image](https://nextjs.org/docs/app/api-reference/components/image#alt), [aria-current](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current)
+
+## 11. Der Lebenslauf als Zeitstrahl
+
+Der Lebenslauf hat fünf Stationen, durch die man mit „Zurück“ und „Weiter“ geht. Man könnte das mit `useState` auf einer einzigen Seite lösen. Hier hat aber jede Station eine eigene Adresse, zum Beispiel `/lebenslauf/3`. Das hat drei Vorteile:
+
+- Der Zurück-Knopf des Browsers geht zur vorherigen Station.
+- Man kann eine bestimmte Station verlinken.
+- Es braucht kein `"use client"`. Die Nummer steht in der URL, und die Seite gibt sie als Prop an den `Stepper` und den `Zeitstrahl` weiter.
+
+Technisch ist es dasselbe wie bei den Projekten: eine Vorlage `[station]`, und `generateStaticParams()` erzeugt die Seiten. Werte aus der URL sind immer Text, deshalb macht `Number()` daraus eine Zahl. Die Nummer steht nicht in `src/data/lebenslauf.ts`, sie ergibt sich aus der Reihenfolge. Füge ich eine Station ein, stimmt die Nummerierung automatisch.
+
+Nur `/lebenslauf` ohne Nummer gibt es nicht. Eine Weiterleitung in der `next.config.mjs` braucht einen Server und geht beim statischen Export nicht. Darum führt die Navigation direkt zu `/lebenslauf/1`.
+
+### Die Linien
+
+Die Linien sind schmale `<div>` mit Hintergrundfarbe. Ein Bild oder SVG aus Figma hätte eine feste Grösse, die Linien müssen aber bei jedem Fenster bis zum Rand reichen. Darum sind sie mit `absolute` und Prozentwerten platziert. Auch der Kreis sitzt auf diesem Punkt, bei 64 % der Höhe, und der Text richtet sich nach dem Kreis. So bleibt alles zusammen. Die Werte wie `-top-[91px]` sind die Abstände aus Figma.
+
+Im Design wechseln sich zwei Formen ab: Bei ungeraden Stationen steht der Text links, bei geraden rechts. Das prüft `nummer % 2 === 1`, also ob beim Teilen durch 2 ein Rest bleibt. So muss die Seite nicht in den Daten stehen.
+
+Beim Testen liess sich plötzlich kein Button mehr anklicken, obwohl alles richtig aussah. Der unsichtbare Kasten um die Linien lag über der ganzen Seite und fing die Klicks ab. Mit `-z-10` liegt er jetzt hinter dem Inhalt. `aria-hidden="true"` blendet ihn für Screenreader aus, weil die Linien nur Dekoration sind.
+
+Auf der Seite steht `h-dvh` zusammen mit `min-h-[768px]`. Sie füllt das Fenster, wird aber nie niedriger als 768 px. Sonst würde der Text bei kleinen Fenstern in den Stepper laufen. Dann scrollt man lieber ein wenig.
+
+### Der Stepper
+
+Die Schritte sind eine `<ol>`, weil hier die Reihenfolge zählt. Der aktuelle Schritt hat `aria-current="step"`. Das ist der passende Wert für einen Schritt in einem Ablauf, in der Navigation ist es `"page"`. Tailwind kann direkt darauf reagieren: `aria-[current=step]:bg-accent` färbt den Kreis orange. Aussehen und Bedeutung hängen so am selben Attribut und können nicht auseinanderlaufen. Weil ein Screenreader sonst nur „3“ vorlesen würde, hat jeder Link ein `aria-label` wie „Station 3“.
+
+Am Anfang gibt es kein „Zurück“ und am Ende kein „Weiter“. Die Buttons bleiben trotzdem sichtbar, damit der Stepper nicht springt. Ein Link kennt aber kein `disabled`, das gibt es nur bei Elementen wie `<button>`. Darum ist `href` beim `Button` jetzt freiwillig: Fehlt es, entsteht ein `<span>` mit `role="link"` und `aria-disabled="true"`. Man kann ihn nicht anklicken, und ein Screenreader erkennt ihn als deaktivierten Link.
+
+Quellen: [Dynamic Routes](https://nextjs.org/docs/app/api-reference/file-conventions/dynamic-routes), [Was beim Export nicht geht](https://nextjs.org/docs/app/guides/static-exports#unsupported-features), [Position](https://tailwindcss.com/docs/position), [z-index](https://tailwindcss.com/docs/z-index), [ARIA-Varianten](https://tailwindcss.com/docs/hover-focus-and-other-states#aria-states), [`<ol>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/ol), [aria-current](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current), [aria-disabled](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-disabled), [aria-hidden](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-hidden), [aria-label](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-label)
