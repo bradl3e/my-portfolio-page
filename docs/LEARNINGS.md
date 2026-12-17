@@ -16,6 +16,8 @@ Hier halte ich fest, was ich beim Bau meiner Portfolio-Seite über Next.js, Reac
 12. [Über mich und 404-Seite](#12-über-mich-und-404-seite)
 13. [Responsive: Handy, Tablet, Desktop](#13-responsive-handy-tablet-desktop)
 14. [Motion: der Linie folgen](#14-motion-der-linie-folgen)
+15. [Das Cover wächst zur Detailseite](#15-das-cover-wächst-zur-detailseite)
+16. [Überblenden und Einblenden](#16-überblenden-und-einblenden)
 
 ## 1. Server und Client Components
 
@@ -409,3 +411,75 @@ Dort ist der Lebenslauf eine Liste, also gibt es keine Fahrt. Die Linie wächst 
 Manchen Leuten wird von grossen Bewegungen schwindlig. Sie können im Betriebssystem „Bewegung reduzieren“ einstellen. `useReducedMotion()` liest das aus, und die Dauer ist dann 0: Die Station wechselt sofort. Auf dem Handy ist die Linie mit `motion-reduce:transform-none!` von Anfang an fertig. Das `!` braucht es, weil Motion den Wert direkt ins Element schreibt und eine normale Klasse dagegen verliert.
 
 Quellen: [Layouts](https://nextjs.org/docs/app/api-reference/file-conventions/layout), [useParams](https://nextjs.org/docs/app/api-reference/functions/use-params), [Motion Values](https://motion.dev/docs/react-motion-value), [useTransform](https://motion.dev/docs/react-use-transform), [animate](https://motion.dev/docs/animate), [useScroll](https://motion.dev/docs/react-use-scroll), [useReducedMotion](https://motion.dev/docs/react-use-reduced-motion), [useEffect](https://react.dev/reference/react/useEffect), [Regeln für Hooks](https://react.dev/reference/rules/rules-of-hooks), [mask-image](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/mask-image), [Eigene Klassen mit `@utility`](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-utilities), [overflow](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/overflow), [inert](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inert), [prefers-reduced-motion](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/prefers-reduced-motion), [Wichtig-Zeichen in Tailwind](https://tailwindcss.com/docs/styling-with-utility-classes#using-the-important-modifier)
+
+## 15. Das Cover wächst zur Detailseite
+
+Klickt man auf eine Projektkarte, wandert das Cover an seinen Platz auf der Detailseite und wird dabei grösser. „Zurück zu Alben“ macht dasselbe rückwärts. So sieht man, dass es dasselbe Projekt ist und nicht einfach eine neue Seite.
+
+### Warum nicht mit Motion
+
+Im Lebenslauf bewegt Motion Elemente, die auf der Seite bleiben. Hier verschwindet die Karte aber mit der alten Seite, und auf der neuen steht ein anderes Element. Dafür gibt es `<ViewTransition>` von React. Der Browser macht ein Bild vom alten und vom neuen Zustand und blendet das eine ins andere über. Das braucht kein zusätzliches Paket und keine Client Component, und die Doku von Next.js beschreibt genau diesen Fall.
+
+### So wenig Code wie möglich
+
+```tsx
+<ViewTransition name={`cover-${nummer}`} share="cover" default="none">
+```
+
+- `name` verbindet die beiden Cover. Er darf auf einer Seite nur einmal vorkommen, darum steckt die Projektnummer drin.
+- `share` gibt der Animation eine Klasse, damit ich sie im CSS ansprechen kann.
+- `default="none"` schaltet alle anderen Animationen aus. Sonst würden die Cover bei jedem Seitenwechsel mitblenden.
+
+Die Karte und die Detailseite verwenden beide `ProjektCover`. Deshalb steht der Code nur dort, und die beiden Seiten musste ich nicht ändern. Das klappt auch bei Projekten ohne Bild, dann wandert die Kachel mit der Nummer.
+
+Ohne eigenes CSS dauert der Übergang 250 ms. In der `globals.css` sind es 400 ms, so kann man dem Bild mit den Augen folgen. Den Wert schlägt auch Next.js vor. Während der Animation liegt ein Bild über der ganzen Seite und fängt Klicks ab. `pointer-events: none` lässt sie durch.
+
+### Was nicht animiert
+
+Beim Zurück-Knopf des Browsers wechselt die Seite ohne Animation. Das ist kein Fehler von mir: React lässt sie dort absichtlich weg, weil der Browser beim Zurückgehen die alte Scroll-Position sofort wiederherstellen muss. Im Lebenslauf geht es trotzdem, weil dort Motion animiert und nicht der Browser.
+
+Kennt ein Browser die Technik nicht, wechselt die Seite ebenfalls normal. Es geht also nichts kaputt, nur der Effekt fehlt.
+
+### Weniger Bewegung
+
+React schaltet die Animation nicht von selbst ab, wenn jemand „Bewegung reduzieren“ eingestellt hat. Das macht eine Media Query in der `globals.css`. Beim ersten Versuch lief das Cover trotzdem 400 ms. Der Grund: `.cover` ist genauer als `*`, und im CSS gewinnt die genauere Regel, auch wenn sie weiter oben steht. Darum braucht es dort `!important`.
+
+Quellen: [View Transitions in Next.js](https://nextjs.org/docs/app/guides/view-transitions), [`<ViewTransition>`](https://react.dev/reference/react/ViewTransition), [View Transition API](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API), [::view-transition-group](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/::view-transition-group), [Spezifität](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Specificity), [pointer-events](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/pointer-events)
+
+## 16. Überblenden und Einblenden
+
+### Seiten überblenden
+
+Beim Wechsel zwischen zwei Seiten blendet die alte kurz aus und die neue ein. Der Galaxy-Hintergrund und die Navigation bleiben dabei ruhig, weil sie nicht zum Inhalt der Seite gehören.
+
+Auch das macht `<ViewTransition>`. Es kann aber nicht im `layout.tsx` stehen: Ein Layout bleibt beim Wechsel bestehen, also kommt und geht dort nichts. Für den Lebenslauf war das genau richtig, hier ist es das Gegenteil. Next.js hat dafür die Datei `template.tsx`. Sie umschliesst die Seite wie ein Layout, entsteht aber bei jedem Wechsel neu.
+
+```tsx
+<ViewTransition default="none" enter="auto" exit="auto">
+```
+
+`auto` ist das normale Überblenden des Browsers. `default="none"` schaltet den Rest aus, zum Beispiel wenn sich nur etwas auf der Seite ändert.
+
+Die Datei gibt es zweimal. Ein Template entsteht nur neu, wenn sich der Teil der Adresse direkt unter ihm ändert. Das Template in `app/` merkt, wenn ich von „Projekte“ zum Lebenslauf gehe. Von „Projekte“ zu „Über mich“ bleibe ich aber im Ordner `(main)`, und es merkt nichts. Darum gibt es in `(main)` ein zweites. Es besteht nur aus einer Zeile, die das erste weitergibt, so steht der Code trotzdem nur einmal da.
+
+Für den Lebenslauf ist dieses Verhalten praktisch. Zwischen zwei Stationen bleibt man in `lebenslauf/`, das Template reagiert nicht, und die Fahrt auf der Linie wird nicht überblendet.
+
+### Startseite und Handy-Menü
+
+Auf der Startseite erscheinen Titel, Text und Bild kurz nacheinander. So schaut man zuerst auf den Namen. Im Handy-Menü kommen die Links auf die gleiche Art.
+
+Dafür reicht CSS. Die Animation steht als `--animate-erscheinen` bei den Design-Tokens, und Tailwind macht daraus die Klasse `animate-erscheinen`. Mit Motion müsste die Startseite auf JavaScript warten, bis sie etwas zeigt. Und für eine einmalige Bewegung ohne Klick lohnt sich keine Client Component.
+
+In den `@keyframes` steht nur `from`, also unsichtbar und 16 px tiefer. Das Ende muss ich nicht angeben, der Browser nimmt dann das normale Aussehen. `backwards` sorgt dafür, dass Text und Bild schon während der Wartezeit unsichtbar sind. Sonst wären sie kurz da, würden verschwinden und dann einblenden.
+
+Die Wartezeit kommt aus `[animation-delay:150ms]`. Die Tailwind-Klasse `delay-150` sieht passend aus, gilt aber nur für `transition`. Beim ersten Versuch erschien trotzdem alles gleichzeitig: `animation` ist eine Kurzform und setzt auch die Verzögerung, nämlich auf 0. Weil `motion-safe:animate-erscheinen` im fertigen CSS weiter unten stand, gewann die 0. Mit `motion-safe:` vor beiden Klassen stimmt die Reihenfolge.
+
+Im Menü blenden nur die Links ein, nicht der dunkle Hintergrund. Der Header wird beim Öffnen zu einer Fläche über der ganzen Seite, und dahinter rutscht der Inhalt nach oben. Das würde man durch einen halb durchsichtigen Hintergrund sehen.
+
+`motion-safe:` bedeutet, dass die Klasse nur gilt, wenn niemand „Bewegung reduzieren“ eingestellt hat. Das Überblenden der Seiten schaltet dann die Media Query aus [Kapitel 15](#15-das-cover-wächst-zur-detailseite) ab.
+
+### Was ich weggelassen habe
+
+Bewegte Sterne, Schreibmaschinen-Text und Maus-Effekte. Sie erklären nichts, laufen ständig und lenken vom Inhalt ab.
+
+Quellen: [template.js](https://nextjs.org/docs/app/api-reference/file-conventions/template), [`<ViewTransition>`](https://react.dev/reference/react/ViewTransition), [Eigene Animationen in Tailwind](https://tailwindcss.com/docs/animation#customizing-your-theme), [transition-delay](https://tailwindcss.com/docs/transition-delay), [motion-safe](https://tailwindcss.com/docs/hover-focus-and-other-states#prefers-reduced-motion), [@keyframes](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@keyframes), [animation-fill-mode](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-fill-mode), [animation-delay](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-delay), [animation](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation)

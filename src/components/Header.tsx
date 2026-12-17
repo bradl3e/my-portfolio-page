@@ -37,7 +37,7 @@ export default function Header() {
       <div
         id="menu"
         onClick={closeMenu}
-        className={`w-full pt-10 sm:block sm:w-auto sm:pt-0 ${isOpen ? "" : "hidden"}`}
+        className={`w-full pt-10 sm:block sm:w-auto sm:pt-0 ${isOpen ? "motion-safe:animate-erscheinen" : "hidden"}`}
       >
         <Navigation />
       </div>
