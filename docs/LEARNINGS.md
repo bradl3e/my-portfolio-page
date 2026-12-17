@@ -18,6 +18,7 @@ Hier halte ich fest, was ich beim Bau meiner Portfolio-Seite über Next.js, Reac
 14. [Motion: der Linie folgen](#14-motion-der-linie-folgen)
 15. [Das Cover wächst zur Detailseite](#15-das-cover-wächst-zur-detailseite)
 16. [Überblenden und Einblenden](#16-überblenden-und-einblenden)
+17. [Deployment mit GitHub Actions](#17-deployment-mit-github-actions)
 
 ## 1. Server und Client Components
 
@@ -385,7 +386,7 @@ Die Dauer hängt von der Strecke ab. Ein Schritt braucht etwa eine Sekunde, der 
 
 ### `style` ist hier kein Inline-Styling
 
-Eigentlich will ich kein `style` im Code. Motion Values übergibt man aber genau so, zum Beispiel `style={{ x, y }}`. Eine Tailwind-Klasse geht nicht, weil sich der Wert laufend ändert. Alles, was fest ist, steht weiterhin in den Klassen.
+Eigentlich will ich kein `style` im Code. Motion Values übergibt man aber genau so, zum Beispiel `style={{ x, y }}`. Eine Tailwind-Klasse geht nicht, weil sich der Wert laufend ändert. Alles, was fest ist, steht weiterhin in den Klassen. Damit es dabei bleibt, meldet ESLint jedes `style` auf einem normalen HTML-Element als Fehler (Regel `react/forbid-dom-props`). `motion.div` ist davon nicht betroffen.
 
 ### Aufteilung
 
@@ -483,3 +484,42 @@ Im Menü blenden nur die Links ein, nicht der dunkle Hintergrund. Der Header wir
 Bewegte Sterne, Schreibmaschinen-Text und Maus-Effekte. Sie erklären nichts, laufen ständig und lenken vom Inhalt ab.
 
 Quellen: [template.js](https://nextjs.org/docs/app/api-reference/file-conventions/template), [`<ViewTransition>`](https://react.dev/reference/react/ViewTransition), [Eigene Animationen in Tailwind](https://tailwindcss.com/docs/animation#customizing-your-theme), [transition-delay](https://tailwindcss.com/docs/transition-delay), [motion-safe](https://tailwindcss.com/docs/hover-focus-and-other-states#prefers-reduced-motion), [@keyframes](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@keyframes), [animation-fill-mode](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-fill-mode), [animation-delay](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-delay), [animation](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation)
+
+## 17. Deployment mit GitHub Actions
+
+### Online, aber nicht meine Seite
+
+Nachdem ich GitHub Pages eingeschaltet hatte, war unter der Adresse etwas zu sehen: mein README. Standardmässig veröffentlicht GitHub Pages die Dateien aus dem Branch so, wie sie dort liegen. Die fertige Seite entsteht aber erst beim Build im Ordner `out/`, und der ist nicht im Repository. In den Einstellungen muss deshalb unter „Pages“ bei „Source“ **GitHub Actions** stehen. Dann veröffentlicht GitHub das, was mein Workflow baut.
+
+### Zwei Workflows
+
+| Datei | Wann | Was |
+|---|---|---|
+| `ci.yml` | bei jedem Pull Request und auf `main` | prüft: Lint, Build, Sicherheitslücken, versehentlich eingecheckte Passwörter |
+| `deploy.yml` | nur wenn etwas auf `main` landet | baut die Seite und veröffentlicht sie |
+
+Getrennt sind sie, weil ein Pull Request geprüft, aber noch nicht veröffentlicht werden soll. Zuerst lief die Prüfung bei jedem Push und bei jedem Pull Request. Bei einem offenen Pull Request wäre sie also doppelt gelaufen.
+
+`deploy.yml` hat zwei Jobs. `build` erzeugt die Dateien, `deploy` stellt sie online, und `needs: build` sorgt für die Reihenfolge. Geht der Build schief, bleibt die alte Seite online. Unter `permissions` stehen nur die Rechte, die der Workflow wirklich braucht.
+
+Die Versionen wie `@v7` gehören zu den fertigen Bausteinen von GitHub. Node.js 26 ist die aktuelle LTS-Version, also die mit langer Unterstützung, und dieselbe wie auf meinem Computer.
+
+### Ubuntu, Windows oder Mac?
+
+`runs-on: ubuntu-latest` hat nichts mit meinem Computer zu tun. GitHub startet für jeden Lauf eine frische virtuelle Maschine mit Ubuntu, und dort wird gebaut. Ob jemand im Team Windows, Mac oder Linux benutzt, spielt keine Rolle. Man nimmt fast immer Ubuntu, und die fertige Seite ist auf jedem System gleich.
+
+Genau darum ist ein gemeinsamer Build nützlich. Windows unterscheidet bei Dateinamen normalerweise nicht zwischen Gross- und Kleinschreibung, Linux schon. Ein Import von `@/components/button` statt `Button` kann auf Windows funktionieren und fällt erst hier auf.
+
+Damit alle dasselbe installieren, ist die `package-lock.json` im Repository. `npm ci` installiert genau die Versionen, die dort stehen, und bricht ab, wenn sie nicht zur `package.json` passt. `npm install` könnte die Datei dagegen ändern. Pakete wie Tailwind haben für jedes System eine eigene Version. In der `package-lock.json` stehen alle, und npm nimmt die passende.
+
+Mehrere Systeme testet man nur, wenn das Programm selbst auf ihnen laufen muss, zum Beispiel bei einer Desktop-App.
+
+### Die Seite liegt in einem Unterordner
+
+Meine Adresse ist `bradl3e.github.io/my-portfolio-page/`. Ohne Einstellung sucht Next.js CSS, Bilder und Seiten aber direkt unter `bradl3e.github.io/` und findet nichts. `basePath` setzt den Unterordner vor alle Links und Dateien.
+
+Fest eintragen wollte ich ihn nicht, sonst müsste ich auch lokal immer `localhost:3000/my-portfolio-page` öffnen. `configure-pages` kennt die Adresse und gibt sie als `PAGES_BASE_PATH` an den Build weiter. So macht es auch die offizielle Vorlage von Next.js. Lokal gibt es die Variable nicht, und alles bleibt wie vorher.
+
+`trailingSlash: true` ändert, wie die Dateien heissen. Vorher gab es die Datei `projekte.html` und daneben den Ordner `projekte/` mit den Detailseiten. Ob ein Server bei `/projekte` die Datei oder den Ordner nimmt, ist nicht überall gleich. Jetzt gibt es nur noch den Ordner mit einer `index.html`, und das versteht jeder Webserver.
+
+Quellen: [Quelle für GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), [Eigene Workflows für Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages), [Workflow-Syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax), [Runner von GitHub](https://docs.github.com/en/actions/reference/runners/github-hosted-runners), [Vorlage von Next.js](https://github.com/nextjs/deploy-github-pages), [basePath](https://nextjs.org/docs/app/api-reference/config/next-config-js/basePath), [trailingSlash](https://nextjs.org/docs/app/api-reference/config/next-config-js/trailingSlash), [npm ci](https://docs.npmjs.com/cli/commands/npm-ci), [npm audit](https://docs.npmjs.com/cli/commands/npm-audit), [Node.js-Versionen](https://nodejs.org/en/about/previous-releases), [gitleaks](https://github.com/gitleaks/gitleaks-action), [forbid-dom-props](https://github.com/jsx-eslint/eslint-plugin-react/blob/master/docs/rules/forbid-dom-props.md)
