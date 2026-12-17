@@ -13,6 +13,7 @@ Hier halte ich fest, was ich beim Bau meiner Portfolio-Seite über Next.js, Reac
 9. [Eine Vorlage für alle Projekte](#9-eine-vorlage-für-alle-projekte)
 10. [HTML, das auch ohne Design Sinn ergibt](#10-html-das-auch-ohne-design-sinn-ergibt)
 11. [Der Lebenslauf als Zeitstrahl](#11-der-lebenslauf-als-zeitstrahl)
+12. [Kontakt und 404-Seite](#12-kontakt-und-404-seite)
 
 ## 1. Server und Client Components
 
@@ -260,3 +261,25 @@ Die Schritte sind eine `<ol>`, weil hier die Reihenfolge zählt. Der aktuelle Sc
 Am Anfang gibt es kein „Zurück“ und am Ende kein „Weiter“. Die Buttons bleiben trotzdem sichtbar, damit der Stepper nicht springt. Ein Link kennt aber kein `disabled`, das gibt es nur bei Elementen wie `<button>`. Darum ist `href` beim `Button` jetzt freiwillig: Fehlt es, entsteht ein `<span>` mit `role="link"` und `aria-disabled="true"`. Man kann ihn nicht anklicken, und ein Screenreader erkennt ihn als deaktivierten Link.
 
 Quellen: [Dynamic Routes](https://nextjs.org/docs/app/api-reference/file-conventions/dynamic-routes), [Was beim Export nicht geht](https://nextjs.org/docs/app/guides/static-exports#unsupported-features), [Position](https://tailwindcss.com/docs/position), [z-index](https://tailwindcss.com/docs/z-index), [ARIA-Varianten](https://tailwindcss.com/docs/hover-focus-and-other-states#aria-states), [`<ol>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/ol), [aria-current](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current), [aria-disabled](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-disabled), [aria-hidden](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-hidden), [aria-label](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-label)
+
+## 12. Kontakt und 404-Seite
+
+### Kontakt
+
+Die Kontaktseite liegt im Ordner `(main)`, weil sie die Navigation unten braucht. Die vier Kanäle stehen in `src/data/kontakt.ts`, damit Inhalte und Aussehen wie bei den anderen Seiten getrennt sind.
+
+Eine eigene Komponente für die Kacheln gibt es nicht. Sie kommen nur hier vor, und `map()` sorgt schon dafür, dass der Code nur einmal dasteht. Bei der `ProjektKarte` ist das anders: Dort steckt mehr Aufbau drin, und die Seite wäre ohne sie schwerer zu lesen.
+
+Hier steht ein normales `<a>` und nicht `Link` von Next.js. `Link` ist für Wechsel innerhalb der Website da, weil es die nächste Seite vorausladen kann. Bei LinkedIn oder einer E-Mail-Adresse bringt das nichts.
+
+Die Profile öffnen mit `target="_blank"` in einem neuen Tab. Die E-Mail nicht, denn `mailto:` öffnet das Mailprogramm, und übrig bliebe nur ein leerer Tab. Früher musste man bei `_blank` noch `rel="noopener"` dazuschreiben, damit die fremde Seite keinen Zugriff auf meine bekommt. Heute machen das die Browser von selbst.
+
+### 404-Seite
+
+Gibt es eine Adresse nicht, zeigt Next.js eine eigene, englische Fehlerseite. Mit der Datei `app/not-found.tsx` kann man sie ersetzen. Der Name ist vorgegeben, wie bei `page.tsx` und `layout.tsx`. Liegt sie direkt in `app/`, gilt sie für alle unbekannten Adressen und auch dann, wenn eine Seite `notFound()` aufruft.
+
+Beim Export wird daraus die Datei `404.html`. Genau diesen Namen sucht GitHub Pages, darum muss man dort nichts einstellen.
+
+Die Seite hat nur einen Button zur Startseite. Sie liegt ausserhalb von `(main)` und bekommt deshalb keine Navigation. Wer sich verirrt hat, braucht vor allem einen klaren Weg zurück.
+
+Quellen: [Link](https://nextjs.org/docs/app/api-reference/components/link), [`<a>` und `target`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#target), [noopener](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/noopener), [not-found](https://nextjs.org/docs/app/api-reference/file-conventions/not-found), [404 beim Export](https://nextjs.org/docs/app/guides/static-exports#deploying), [404 auf GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-custom-404-page-for-your-github-pages-site)
