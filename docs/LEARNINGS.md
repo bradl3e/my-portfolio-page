@@ -14,6 +14,7 @@ Hier halte ich fest, was ich beim Bau meiner Portfolio-Seite über Next.js, Reac
 10. [HTML, das auch ohne Design Sinn ergibt](#10-html-das-auch-ohne-design-sinn-ergibt)
 11. [Der Lebenslauf als Zeitstrahl](#11-der-lebenslauf-als-zeitstrahl)
 12. [Über mich und 404-Seite](#12-über-mich-und-404-seite)
+13. [Responsive: Handy, Tablet, Desktop](#13-responsive-handy-tablet-desktop)
 
 ## 1. Server und Client Components
 
@@ -29,7 +30,7 @@ Das hat auch Nachteile:
 - Eine Server Component kann einer Client Component keine normalen Funktionen als Props übergeben.
 - Eine Client Component kann keine Server Component importieren. Sie kann sie aber als `children` bekommen.
 
-Im Projekt ist bisher nur `Navigation.tsx` eine Client Component. Sie fragt mit `usePathname()` ab, auf welcher Seite man gerade ist, und das geht nur mit `"use client"`.
+Im Projekt gibt es zwei Client Components. `Navigation.tsx` fragt mit `usePathname()` ab, auf welcher Seite man gerade ist. `Header.tsx` merkt sich mit `useState`, ob das Menü auf dem Handy offen ist. Beides geht nur mit `"use client"`.
 
 Quellen: [Server and Client Components](https://nextjs.org/docs/app/getting-started/server-and-client-components), [usePathname](https://nextjs.org/docs/app/api-reference/functions/use-pathname)
 
@@ -71,7 +72,7 @@ Importiert wird mit `@/`, zum Beispiel `@/data/projekte`. Das ist eine Abkürzun
 
 Über den Ordner `(main)` bin ich zuerst gestolpert. Die Klammern machen ihn zu einer **Route Group**: Er sortiert nur und kommt in der URL nicht vor. `app/(main)/page.tsx` ist also weiterhin die Startseite `/`. Der Name ist frei wählbar, nur die Klammern haben eine Bedeutung.
 
-Gebraucht wird er wegen der Navigation. Home, Projekte und Über mich haben sie unten, die Projekt-Detailseiten und der Lebenslauf in meinem Figma-Prototyp nicht. Deshalb gibt es zwei Layouts:
+Gebraucht wird er wegen der Navigation. Home, Projekte und Über mich haben sie ab Tablet-Grösse unten, die Projekt-Detailseiten und der Lebenslauf in meinem Figma-Prototyp nicht. Deshalb gibt es zwei Layouts:
 
 - `app/layout.tsx` gilt für alle Seiten und enthält `<html>`, `<body>` und die Schrift.
 - `app/(main)/layout.tsx` gilt nur für die Seiten in diesem Ordner und fügt die Navigation hinzu.
@@ -107,14 +108,14 @@ Die Farben und Schriftgrössen aus meinem Figma-Styleguide stehen in `globals.cs
 | `--color-accent` | `text-accent`, `bg-accent` |
 | `--text-display` | `text-display` |
 
-Ändert sich eine Farbe, muss ich sie so nur an einer Stelle anpassen.
+Ändert sich eine Farbe, muss ich sie so nur an einer Stelle anpassen. Bei den Schriftgrössen hilft das auch für Handy und Tablet, siehe Kapitel 13.
 
 Zwei Dinge, auf die man achten muss:
 
 - Tailwind sucht im Code nach ganzen Klassennamen. Etwas Zusammengesetztes wie `bg-${farbe}` findet es nicht. Darum stehen die Klassen in `Button.tsx` ausgeschrieben da.
 - Eigene Abstände wie `--spacing-md` verändern auch Klassen wie `max-w-md`. Das steht so nicht in der Doku, sondern kam bei einem Test heraus. Die Abstände aus Figma gibt es in Tailwind aber schon, eigene braucht es also nicht.
 
-Bei der Höhe gibt es zwei Varianten. Home, Projekte und Über mich haben `h-dvh`, also genau die Höhe des Fensters. So bleibt die Navigation immer unten sichtbar, und das Bild auf der Startseite wird kleiner, wenn der Platz nicht reicht. Dafür sorgen `flex-1` (nimm den freien Platz) und `min-h-0` (du darfst auch kleiner werden). Die Detailseiten haben `min-h-dvh`, also mindestens die Fensterhöhe. Sie haben mehr Text und dürfen länger werden, sonst würde etwas abgeschnitten.
+Damit die Seite auch bei wenig Inhalt das ganze Fenster füllt, hat der `<body>` die Klasse `min-h-dvh`, also mindestens die Fensterhöhe. Mit `flex-1` nimmt der Inhalt den freien Platz ein, und die Navigation rutscht nach unten. Zuerst stand dort `h-dvh`, also genau die Fensterhöhe. Bei kleinen Fenstern lief der Inhalt dann aber in die Navigation. Mit `min-` wird die Seite in diesem Fall einfach länger. Das Bild auf der Startseite füllt ab Tablet-Grösse die restliche Höhe (`grow basis-0`) und wird kleiner, wenn sie knapp ist (`min-h-0`).
 
 Damit aus den Klassen überhaupt CSS wird, muss Tailwind beim Build mitlaufen. Dafür gibt es die Datei `postcss.config.mjs`. PostCSS ist ein Werkzeug, das CSS mit Plugins verarbeitet, und Tailwind ist hier so ein Plugin. Im Projekt war Tailwind zuerst doppelt eingerichtet, zusätzlich über eine `turbopack`-Regel in der `next.config.mjs`. Ein Test hat gezeigt, dass einer der beiden Wege reicht. Geblieben ist PostCSS, weil es die Next.js-Doku so beschreibt. Ohne beide läuft der Build zwar durch, aber die Klassen haben keine Wirkung.
 
@@ -230,7 +231,7 @@ Man könnte fast alles mit `<div>` bauen und würde im Browser keinen Unterschie
 
 Auch beim `alt`-Text kommt es auf den Inhalt an. Die Szene auf der Startseite hat eine Beschreibung, weil sie etwas über mich zeigt. Die Projekt-Cover haben `alt=""`. Der Titel steht schon direkt daneben, und ein Screenreader würde ihn sonst doppelt vorlesen. Weglassen darf man `alt` trotzdem nicht: Leer heisst „nur Dekoration“.
 
-In der Navigation sieht man die aktive Seite an der hellen Füllung. Damit das auch ohne Farbe klar ist, hat der Link zusätzlich `aria-current="page"`.
+In der Navigation sieht man die aktive Seite an der hellen Füllung. Damit das auch ohne Farbe klar ist, hat der Link zusätzlich `aria-current="page"`. Aktiv ist ein Button, sobald man im selben Bereich ist. `/projekte/projekt-01` gehört zum Beispiel zu „Projekte“. Dafür wird nur der erste Teil der URL verglichen.
 
 Quellen: [`<dl>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dl), [`<nav>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/nav), [`alt` bei Image](https://nextjs.org/docs/app/api-reference/components/image#alt), [aria-current](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current)
 
@@ -254,7 +255,7 @@ Im Design wechseln sich zwei Formen ab: Bei ungeraden Stationen steht der Text l
 
 Beim Testen liess sich plötzlich kein Button mehr anklicken, obwohl alles richtig aussah. Der unsichtbare Kasten um die Linien lag über der ganzen Seite und fing die Klicks ab. Mit `-z-10` liegt er jetzt hinter dem Inhalt. `aria-hidden="true"` blendet ihn für Screenreader aus, weil die Linien nur Dekoration sind.
 
-Auf der Seite steht `h-dvh` zusammen mit `min-h-[768px]`. Sie füllt das Fenster, wird aber nie niedriger als 768 px. Sonst würde der Text bei kleinen Fenstern in den Stepper laufen. Dann scrollt man lieber ein wenig.
+Die Seite hat ab Tablet-Grösse eine Mindesthöhe, auf dem Desktop zum Beispiel `min-h-[768px]`. Sonst würde der Text bei kleinen Fenstern in den Stepper laufen. Dann scrollt man lieber ein wenig.
 
 ### Der Stepper
 
@@ -270,7 +271,7 @@ Quellen: [Dynamic Routes](https://nextjs.org/docs/app/api-reference/file-convent
 
 Im Figma-Prototyp gab es eine reine Kontaktseite mit vier grossen Kacheln. Das war viel Platz für vier Links, und über mich stand fast nichts. Deshalb habe ich daraus „Über mich“ gemacht: oben ein Bild und ein Text, unten die Kontakte in klein.
 
-Überlegt habe ich mir auch, die Seite scrollbar zu machen. Home und Projekte füllen aber genau das Fenster, und so ist es hier auch. Ausserdem sieht man die Kontakte dann sofort. Damit das bei verschiedenen Fenstern aufgeht, hat das Bild keine feste Grösse: `size-[40dvh]` heisst 40 % der Fensterhöhe, in Breite und Höhe. Der Titel steht neben dem Bild und nicht darüber, das spart Platz.
+Überlegt habe ich mir auch, die Seite scrollbar zu machen. Home und Projekte füllen aber genau das Fenster, und so ist es hier auch. Ausserdem sieht man die Kontakte dann sofort. Damit das bei verschiedenen Fenstern aufgeht, hat das Bild keine feste Grösse: Es ist einen Drittel so breit wie der Inhalt, aber höchstens so gross wie 40 % der Fensterhöhe (`max-w-[40dvh]`). Der Titel steht neben dem Bild und nicht darüber, das spart Platz.
 
 Die Adresse ist `/ueber-mich` mit „ue“. Umlaute gehen in einer URL zwar, werden beim Kopieren aber oft zu Zeichen wie `%C3%BC`.
 
@@ -290,6 +291,57 @@ Gibt es eine Adresse nicht, zeigt Next.js eine eigene, englische Fehlerseite. Mi
 
 Beim Export wird daraus die Datei `404.html`. Genau diesen Namen sucht GitHub Pages, darum muss man dort nichts einstellen.
 
-Die Seite hat nur einen Button zur Startseite. Sie liegt ausserhalb von `(main)` und bekommt deshalb keine Navigation. Wer sich verirrt hat, braucht vor allem einen klaren Weg zurück.
+Die Seite hat nur einen Button zur Startseite. Sie liegt ausserhalb von `(main)` und bekommt deshalb unten keine Navigation. Wer sich verirrt hat, braucht vor allem einen klaren Weg zurück.
 
 Quellen: [Grösse mit `size`](https://tailwindcss.com/docs/width), [dvh](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/length), [Zeichen in URLs](https://developer.mozilla.org/en-US/docs/Glossary/Percent-encoding), [`<section>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/section), [Link](https://nextjs.org/docs/app/api-reference/components/link), [`<a>` und `target`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#target), [noopener](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/noopener), [not-found](https://nextjs.org/docs/app/api-reference/file-conventions/not-found), [404 beim Export](https://nextjs.org/docs/app/guides/static-exports#deploying), [404 auf GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-custom-404-page-for-your-github-pages-site)
+
+## 13. Responsive: Handy, Tablet, Desktop
+
+### Zuerst das Handy
+
+Gebaut habe ich zuerst den Desktop. Tailwind denkt aber umgekehrt: Eine Klasse ohne Zusatz gilt für alle Grössen, und ein Zusatz wie `sm:` gilt **ab** einer Breite. `gap-4 desktop:gap-8` heisst also „überall 16 px, auf dem Desktop 32 px“. Das nennt sich Mobile First. Beim Umbau wurden die Werte fürs Handy deshalb zur Grundlage, und die vom Desktop bekamen einen Zusatz.
+
+### Warum die Breite allein nicht reicht
+
+Ein quer gehaltenes Handy ist 844 px breit, ein Tablet im Hochformat 768 px. Nach der Breite wäre das Handy also das grössere Gerät. Es ist aber nur 390 px hoch, und eine Navigation unten würde fast keinen Platz mehr lassen. Darum prüfen eigene Varianten in `globals.css` auch die Höhe:
+
+```css
+@custom-variant tablet (@media (width >= 48rem) and (height >= 37.5rem));
+```
+
+| Variante | Gilt für | Navigation |
+|---|---|---|
+| ohne Zusatz | Handy hochkant | oben, hinter einem Menü-Button |
+| `phone-landscape:` | Handy quer | oben, direkt sichtbar |
+| `tablet:` | ab 768 px Breite und 600 px Höhe | unten |
+| `desktop:` | ab 1280 px Breite und 600 px Höhe | unten |
+
+Für Dinge, die nur vom Format abhängen, gibt es `portrait:` und `landscape:`. Auf der Projekt-Detailseite steht das Bild im Querformat neben dem Text, im Hochformat darüber.
+
+### Schriftgrössen an einer Stelle
+
+Ein Titel ist auf dem Handy 40 px gross, auf dem Tablet 56 und auf dem Desktop 72. Man könnte das bei jedem Titel dazuschreiben. Hier ändert sich stattdessen der Wert hinter der Klasse:
+
+```css
+:root {
+  @variant desktop {
+    --text-display: 72px;
+  }
+}
+```
+
+Im Code steht überall nur `text-display`. Das klappt, weil Tailwind die Grösse als CSS-Variable ausgibt, und die darf man überschreiben.
+
+### Das Menü auf dem Handy
+
+Der `Header` merkt sich mit `useState`, ob das Menü offen ist. Ein Klick auf den Button ändert den Wert, und React zeichnet den Header neu. Offen liegt er mit `fixed inset-0` über der ganzen Seite.
+
+Der Header steht im Root-Layout und bleibt beim Seitenwechsel bestehen. Das Menü würde also offen bleiben, wenn man auf einen Link tippt. Darum schliesst es der Klick gleich mit. Für Screenreader sagt `aria-expanded`, ob das Menü offen ist, und der Button heisst je nach Zustand „Menü öffnen“ oder „Menü schliessen“.
+
+Die Links selbst kommen aus derselben `Navigation` wie auf dem Desktop. Sie steht zweimal im Code, einmal oben und einmal unten, und CSS blendet jeweils eine aus. Man könnte die Fenstergrösse auch mit JavaScript abfragen. Beim Export weiss Next.js aber noch nicht, welches Gerät die Seite öffnet. CSS passt von Anfang an, ohne dass etwas springt.
+
+### Der Lebenslauf als Liste
+
+Auf dem Handy wäre der Zeitstrahl mit einer Station pro Seite mühsam. Deshalb zeigt `StationenListe` dort alle fünf Stationen untereinander, und der Stepper fällt weg. Der Text einer Station ist in beiden Fällen gleich, darum hat er eine eigene Komponente: `StationText`.
+
+Quellen: [Responsive Design](https://tailwindcss.com/docs/responsive-design), [Eigene Varianten](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-variants), [Theme-Variablen](https://tailwindcss.com/docs/theme), [Media Queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using), [useState](https://react.dev/reference/react/useState), [Layouts](https://nextjs.org/docs/app/getting-started/layouts-and-pages), [aria-expanded](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-expanded)

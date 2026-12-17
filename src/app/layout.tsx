@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Iosevka_Charon_Mono } from "next/font/google";
+import Header from "@/components/Header";
 import "./globals.css";
 
 const iosevka = Iosevka_Charon_Mono({
@@ -22,7 +23,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="de" className={`${iosevka.variable} antialiased`}>
-      <body>{children}</body>
+      <body className="flex min-h-dvh flex-col">
+        <Header />
+        {children}
+      </body>
     </html>
   );
 }

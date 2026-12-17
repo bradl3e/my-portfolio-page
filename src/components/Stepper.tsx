@@ -13,7 +13,7 @@ export default function Stepper({ nummer, anzahl }: StepperProps) {
   return (
     <nav
       aria-label="Stationen im Lebenslauf"
-      className="flex items-center gap-4 rounded-full bg-raised p-2"
+      className="hidden items-center gap-4 rounded-full bg-raised p-2 tablet:flex"
     >
       <div className="mr-4 flex">
         <Button href="/">Home</Button>

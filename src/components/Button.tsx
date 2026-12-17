@@ -8,7 +8,7 @@ type ButtonProps = Readonly<{
   children: ReactNode;
 }>;
 
-const base = "rounded-full border px-6 py-4 text-label font-medium uppercase transition-colors";
+const base = "rounded-full border px-6 py-4 text-center text-label font-medium uppercase transition-colors";
 
 const variants = {
   filled: "border-transparent bg-primary text-canvas hover:bg-accent",
