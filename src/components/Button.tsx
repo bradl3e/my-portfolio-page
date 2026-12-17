@@ -13,11 +13,12 @@ const variants = {
   outline: "border-primary bg-canvas text-primary hover:bg-primary hover:text-canvas",
 };
 
-// Link im Button-Design, für interne Seiten und externe URLs
+// Link im Button-Design. Externe URLs öffnen in einem neuen Tab.
 export default function Button({ href, variant = "outline", isCurrent, children }: ButtonProps) {
   return (
     <Link
       href={href}
+      target={href.startsWith("http") ? "_blank" : undefined}
       aria-current={isCurrent ? "page" : undefined}
       className={`rounded-full border px-6 py-4 text-label font-medium uppercase transition-colors ${variants[variant]}`}
     >
