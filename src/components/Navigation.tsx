@@ -7,7 +7,7 @@ const links = [
   { href: "/", label: "Home" },
   { href: "/projekte", label: "Projekte" },
   { href: "/lebenslauf/1", label: "Lebenslauf" },
-  { href: "/kontakt", label: "Kontakt" },
+  { href: "/ueber-mich", label: "Über mich" },
 ];
 
 // Client Component, weil usePathname() die aktuelle URL im Browser liest

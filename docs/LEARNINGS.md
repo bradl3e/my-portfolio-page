@@ -13,6 +13,7 @@ Hier halte ich fest, was ich beim Bau meiner Portfolio-Seite über Next.js, Reac
 9. [Eine Vorlage für alle Projekte](#9-eine-vorlage-für-alle-projekte)
 10. [HTML, das auch ohne Design Sinn ergibt](#10-html-das-auch-ohne-design-sinn-ergibt)
 11. [Der Lebenslauf als Zeitstrahl](#11-der-lebenslauf-als-zeitstrahl)
+12. [Über mich und 404-Seite](#12-über-mich-und-404-seite)
 
 ## 1. Server und Client Components
 
@@ -70,7 +71,7 @@ Importiert wird mit `@/`, zum Beispiel `@/data/projekte`. Das ist eine Abkürzun
 
 Über den Ordner `(main)` bin ich zuerst gestolpert. Die Klammern machen ihn zu einer **Route Group**: Er sortiert nur und kommt in der URL nicht vor. `app/(main)/page.tsx` ist also weiterhin die Startseite `/`. Der Name ist frei wählbar, nur die Klammern haben eine Bedeutung.
 
-Gebraucht wird er wegen der Navigation. Home, Projekte und Kontakt haben sie unten, die Projekt-Detailseiten und der Lebenslauf in meinem Figma-Prototyp nicht. Deshalb gibt es zwei Layouts:
+Gebraucht wird er wegen der Navigation. Home, Projekte und Über mich haben sie unten, die Projekt-Detailseiten und der Lebenslauf in meinem Figma-Prototyp nicht. Deshalb gibt es zwei Layouts:
 
 - `app/layout.tsx` gilt für alle Seiten und enthält `<html>`, `<body>` und die Schrift.
 - `app/(main)/layout.tsx` gilt nur für die Seiten in diesem Ordner und fügt die Navigation hinzu.
@@ -113,7 +114,9 @@ Zwei Dinge, auf die man achten muss:
 - Tailwind sucht im Code nach ganzen Klassennamen. Etwas Zusammengesetztes wie `bg-${farbe}` findet es nicht. Darum stehen die Klassen in `Button.tsx` ausgeschrieben da.
 - Eigene Abstände wie `--spacing-md` verändern auch Klassen wie `max-w-md`. Das steht so nicht in der Doku, sondern kam bei einem Test heraus. Die Abstände aus Figma gibt es in Tailwind aber schon, eigene braucht es also nicht.
 
-Bei der Höhe gibt es zwei Varianten. Home, Projekte und Kontakt haben `h-dvh`, also genau die Höhe des Fensters. So bleibt die Navigation immer unten sichtbar, und das Bild auf der Startseite wird kleiner, wenn der Platz nicht reicht. Dafür sorgen `flex-1` (nimm den freien Platz) und `min-h-0` (du darfst auch kleiner werden). Die Detailseiten haben `min-h-dvh`, also mindestens die Fensterhöhe. Sie haben mehr Text und dürfen länger werden, sonst würde etwas abgeschnitten.
+Bei der Höhe gibt es zwei Varianten. Home, Projekte und Über mich haben `h-dvh`, also genau die Höhe des Fensters. So bleibt die Navigation immer unten sichtbar, und das Bild auf der Startseite wird kleiner, wenn der Platz nicht reicht. Dafür sorgen `flex-1` (nimm den freien Platz) und `min-h-0` (du darfst auch kleiner werden). Die Detailseiten haben `min-h-dvh`, also mindestens die Fensterhöhe. Sie haben mehr Text und dürfen länger werden, sonst würde etwas abgeschnitten.
+
+Damit aus den Klassen überhaupt CSS wird, muss Tailwind beim Build mitlaufen. Dafür gibt es die Datei `postcss.config.mjs`. PostCSS ist ein Werkzeug, das CSS mit Plugins verarbeitet, und Tailwind ist hier so ein Plugin. Im Projekt war Tailwind zuerst doppelt eingerichtet, zusätzlich über eine `turbopack`-Regel in der `next.config.mjs`. Ein Test hat gezeigt, dass einer der beiden Wege reicht. Geblieben ist PostCSS, weil es die Next.js-Doku so beschreibt. Ohne beide läuft der Build zwar durch, aber die Klassen haben keine Wirkung.
 
 Für Hover-Effekte reicht oft `hover:` vor der Klasse. Auf der Projekte-Seite soll sich aber das Cover und der Titel verändern, wenn man irgendwo auf die Karte zeigt. Dafür bekommt die Karte die Klasse `group`, und die Elemente darin reagieren mit `group-hover:`:
 
@@ -126,7 +129,7 @@ Für Hover-Effekte reicht oft `hover:` vor der Klasse. Auf der Projekte-Seite so
 
 `scale` vergrössert das Cover nur optisch. Der Platz im Layout bleibt gleich, darum verschieben sich die anderen Karten nicht. Dass sie dunkler werden, geht auch ohne JavaScript: `group-has-[a:hover]/liste:not-hover:opacity-45` heisst „wenn in der Liste ein Link gehovert wird, aber nicht dieses Element, dann 45 % Deckkraft“. `/liste` ist ein Name für die Gruppe, weil es hier zwei ineinander gibt.
 
-Quellen: [Theme Variables](https://tailwindcss.com/docs/theme), [Klassen erkennen](https://tailwindcss.com/docs/detecting-classes-in-source-files), [Hover und andere Zustände](https://tailwindcss.com/docs/hover-focus-and-other-states), [Höhe](https://tailwindcss.com/docs/height), [Mindesthöhe](https://tailwindcss.com/docs/min-height)
+Quellen: [Tailwind in Next.js](https://nextjs.org/docs/app/getting-started/css#tailwind-css), [Theme Variables](https://tailwindcss.com/docs/theme), [Klassen erkennen](https://tailwindcss.com/docs/detecting-classes-in-source-files), [Hover und andere Zustände](https://tailwindcss.com/docs/hover-focus-and-other-states), [Höhe](https://tailwindcss.com/docs/height), [Mindesthöhe](https://tailwindcss.com/docs/min-height)
 
 ## 6. Schrift einbinden
 
@@ -260,3 +263,33 @@ Die Schritte sind eine `<ol>`, weil hier die Reihenfolge zählt. Der aktuelle Sc
 Am Anfang gibt es kein „Zurück“ und am Ende kein „Weiter“. Die Buttons bleiben trotzdem sichtbar, damit der Stepper nicht springt. Ein Link kennt aber kein `disabled`, das gibt es nur bei Elementen wie `<button>`. Darum ist `href` beim `Button` jetzt freiwillig: Fehlt es, entsteht ein `<span>` mit `role="link"` und `aria-disabled="true"`. Man kann ihn nicht anklicken, und ein Screenreader erkennt ihn als deaktivierten Link.
 
 Quellen: [Dynamic Routes](https://nextjs.org/docs/app/api-reference/file-conventions/dynamic-routes), [Was beim Export nicht geht](https://nextjs.org/docs/app/guides/static-exports#unsupported-features), [Position](https://tailwindcss.com/docs/position), [z-index](https://tailwindcss.com/docs/z-index), [ARIA-Varianten](https://tailwindcss.com/docs/hover-focus-and-other-states#aria-states), [`<ol>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/ol), [aria-current](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current), [aria-disabled](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-disabled), [aria-hidden](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-hidden), [aria-label](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-label)
+
+## 12. Über mich und 404-Seite
+
+### Über mich
+
+Im Figma-Prototyp gab es eine reine Kontaktseite mit vier grossen Kacheln. Das war viel Platz für vier Links, und über mich stand fast nichts. Deshalb habe ich daraus „Über mich“ gemacht: oben ein Bild und ein Text, unten die Kontakte in klein.
+
+Überlegt habe ich mir auch, die Seite scrollbar zu machen. Home und Projekte füllen aber genau das Fenster, und so ist es hier auch. Ausserdem sieht man die Kontakte dann sofort. Damit das bei verschiedenen Fenstern aufgeht, hat das Bild keine feste Grösse: `size-[40dvh]` heisst 40 % der Fensterhöhe, in Breite und Höhe. Der Titel steht neben dem Bild und nicht darüber, das spart Platz.
+
+Die Adresse ist `/ueber-mich` mit „ue“. Umlaute gehen in einer URL zwar, werden beim Kopieren aber oft zu Zeichen wie `%C3%BC`.
+
+„Kontakt“ ist jetzt ein Abschnitt der Seite. Darum ist es ein `<section>` mit einer `<h2>`, denn die `<h1>` ist schon „Über mich“.
+
+Die Seite liegt im Ordner `(main)`, weil sie die Navigation unten braucht. Die vier Kanäle stehen in `src/data/kontakt.ts`, damit Inhalte und Aussehen wie bei den anderen Seiten getrennt sind.
+
+Eine eigene Komponente für die Kacheln gibt es nicht. Sie kommen nur hier vor, und `map()` sorgt schon dafür, dass der Code nur einmal dasteht. Bei der `ProjektKarte` ist das anders: Dort steckt mehr Aufbau drin, und die Seite wäre ohne sie schwerer zu lesen.
+
+Hier steht ein normales `<a>` und nicht `Link` von Next.js. `Link` ist für Wechsel innerhalb der Website da, weil es die nächste Seite vorausladen kann. Bei LinkedIn oder einer E-Mail-Adresse bringt das nichts.
+
+Die Profile öffnen mit `target="_blank"` in einem neuen Tab. Die E-Mail nicht, denn `mailto:` öffnet das Mailprogramm, und übrig bliebe nur ein leerer Tab. Früher musste man bei `_blank` noch `rel="noopener"` dazuschreiben, damit die fremde Seite keinen Zugriff auf meine bekommt. Heute machen das die Browser von selbst.
+
+### 404-Seite
+
+Gibt es eine Adresse nicht, zeigt Next.js eine eigene, englische Fehlerseite. Mit der Datei `app/not-found.tsx` kann man sie ersetzen. Der Name ist vorgegeben, wie bei `page.tsx` und `layout.tsx`. Liegt sie direkt in `app/`, gilt sie für alle unbekannten Adressen und auch dann, wenn eine Seite `notFound()` aufruft.
+
+Beim Export wird daraus die Datei `404.html`. Genau diesen Namen sucht GitHub Pages, darum muss man dort nichts einstellen.
+
+Die Seite hat nur einen Button zur Startseite. Sie liegt ausserhalb von `(main)` und bekommt deshalb keine Navigation. Wer sich verirrt hat, braucht vor allem einen klaren Weg zurück.
+
+Quellen: [Grösse mit `size`](https://tailwindcss.com/docs/width), [dvh](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/length), [Zeichen in URLs](https://developer.mozilla.org/en-US/docs/Glossary/Percent-encoding), [`<section>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/section), [Link](https://nextjs.org/docs/app/api-reference/components/link), [`<a>` und `target`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#target), [noopener](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/noopener), [not-found](https://nextjs.org/docs/app/api-reference/file-conventions/not-found), [404 beim Export](https://nextjs.org/docs/app/guides/static-exports#deploying), [404 auf GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-custom-404-page-for-your-github-pages-site)

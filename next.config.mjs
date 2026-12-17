@@ -4,14 +4,6 @@ const nextConfig = {
   output: "export",
   // Ohne Server kann Next.js keine Bilder zur Laufzeit optimieren
   images: { unoptimized: true },
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
 };
 
 export default nextConfig;
