@@ -10,6 +10,8 @@ Hier halte ich fest, was ich beim Bau meiner Portfolio-Seite über Next.js, Reac
 6. [Schrift einbinden](#6-schrift-einbinden)
 7. [Bilder und statischer Export](#7-bilder-und-statischer-export)
 8. [Titel und Beschreibung der Seite](#8-titel-und-beschreibung-der-seite)
+9. [Eine Vorlage für alle Projekte](#9-eine-vorlage-für-alle-projekte)
+10. [HTML, das auch ohne Design Sinn ergibt](#10-html-das-auch-ohne-design-sinn-ergibt)
 
 ## 1. Server und Client Components
 
@@ -52,6 +54,19 @@ Quellen: [React: TypeScript](https://react.dev/learn/typescript), [TSConfig: str
 
 Ich dachte zuerst, alles im Ordner `app/` werde automatisch zu einer URL. Das passiert aber nur, wenn im Ordner eine `page.tsx` oder `route.ts` liegt. Komponenten dürften also auch in `app/` liegen. Ich habe sie trotzdem in `src/components/`, weil Seiten und Bausteine so klar getrennt sind.
 
+Aus demselben Grund liegen auch die Daten und Bilder nicht in `app/`. Next.js schreibt hier nichts vor. Die Doku nennt mehrere Möglichkeiten und empfiehlt nur, bei einer zu bleiben. Hier ist es diese:
+
+| Ordner | Inhalt |
+|---|---|
+| `src/app/` | nur Seiten und Layouts, also alles, was mit URLs zu tun hat |
+| `src/components/` | Bausteine, die mehrere Seiten verwenden können |
+| `src/data/` | Texte und Inhalte, ohne Aussehen |
+| `src/assets/` | Bilder, die importiert werden |
+
+`data` und `assets` sind keine besonderen Namen, man könnte sie auch anders nennen. Bei den Projekten zahlt sich die Trennung aus: Die Übersicht und die Detailseiten brauchen dieselben Daten, darum gehören sie zu keiner der beiden Seiten allein.
+
+Importiert wird mit `@/`, zum Beispiel `@/data/projekte`. Das ist eine Abkürzung für den Ordner `src/` und steht unter `paths` in der `tsconfig.json`. Sonst müsste ich je nach Ordner `../../../data/projekte` schreiben, und beim Verschieben einer Datei wäre der Pfad falsch.
+
 Über den Ordner `(main)` bin ich zuerst gestolpert. Die Klammern machen ihn zu einer **Route Group**: Er sortiert nur und kommt in der URL nicht vor. `app/(main)/page.tsx` ist also weiterhin die Startseite `/`. Der Name ist frei wählbar, nur die Klammern haben eine Bedeutung.
 
 Gebraucht wird er wegen der Navigation. Home, Projekte und Kontakt haben sie unten, die Projekt-Detailseiten und der Lebenslauf in meinem Figma-Prototyp nicht. Deshalb gibt es zwei Layouts:
@@ -59,7 +74,7 @@ Gebraucht wird er wegen der Navigation. Home, Projekte und Kontakt haben sie unt
 - `app/layout.tsx` gilt für alle Seiten und enthält `<html>`, `<body>` und die Schrift.
 - `app/(main)/layout.tsx` gilt nur für die Seiten in diesem Ordner und fügt die Navigation hinzu.
 
-Quellen: [Project Structure](https://nextjs.org/docs/app/getting-started/project-structure), [Route Groups](https://nextjs.org/docs/app/api-reference/file-conventions/route-groups), [Layouts and Pages](https://nextjs.org/docs/app/getting-started/layouts-and-pages)
+Quellen: [Project Structure](https://nextjs.org/docs/app/getting-started/project-structure), [Import-Alias](https://nextjs.org/docs/app/getting-started/installation#set-up-absolute-imports-and-module-path-aliases), [Route Groups](https://nextjs.org/docs/app/api-reference/file-conventions/route-groups), [Layouts and Pages](https://nextjs.org/docs/app/getting-started/layouts-and-pages)
 
 ## 4. Komponenten
 
@@ -73,7 +88,11 @@ Eine Komponente ist eine Funktion, die JSX zurückgibt. JSX sieht aus wie HTML, 
 
 In der Navigation stehen die vier Links in einer Liste, und `map()` macht aus jedem Eintrag einen Button. Jeder braucht dabei einen eindeutigen `key`, damit React die Einträge auseinanderhalten kann.
 
-Quellen: [Props](https://react.dev/learn/passing-props-to-a-component), [Listen](https://react.dev/learn/rendering-lists)
+Eine eigene Komponente lohnt sich, wenn etwas mehrmals vorkommt oder eine Datei sonst unübersichtlich wird. `ProjektCover` gibt es zum Beispiel, weil die Karte und die Detailseite dasselbe zeigen: das Bild oder, falls keines da ist, die Nummer. Die Regel dafür steht so nur einmal im Code.
+
+Der Button ist eigentlich ein Link, denn er führt immer zu einer anderen Seite. Darum steckt `Link` von Next.js darin und kein `<button>`. `Link` ist ein erweitertes `<a>`: Es lädt die nächste Seite im Voraus und wechselt, ohne alles neu zu laden. Beginnt die Adresse mit `http`, führt sie auf eine fremde Seite. Dann öffnet der Button einen neuen Tab, damit das Portfolio offen bleibt.
+
+Quellen: [Props](https://react.dev/learn/passing-props-to-a-component), [Listen](https://react.dev/learn/rendering-lists), [Bedingtes Anzeigen](https://react.dev/learn/conditional-rendering), [Link](https://nextjs.org/docs/app/api-reference/components/link)
 
 ## 5. Tailwind und Design-Tokens
 
@@ -93,7 +112,20 @@ Zwei Dinge, auf die man achten muss:
 - Tailwind sucht im Code nach ganzen Klassennamen. Etwas Zusammengesetztes wie `bg-${farbe}` findet es nicht. Darum stehen die Klassen in `Button.tsx` ausgeschrieben da.
 - Eigene Abstände wie `--spacing-md` verändern auch Klassen wie `max-w-md`. Das steht so nicht in der Doku, sondern kam bei einem Test heraus. Die Abstände aus Figma gibt es in Tailwind aber schon, eigene braucht es also nicht.
 
-Quellen: [Theme Variables](https://tailwindcss.com/docs/theme), [Klassen erkennen](https://tailwindcss.com/docs/detecting-classes-in-source-files)
+Bei der Höhe gibt es zwei Varianten. Home, Projekte und Kontakt haben `h-dvh`, also genau die Höhe des Fensters. So bleibt die Navigation immer unten sichtbar, und das Bild auf der Startseite wird kleiner, wenn der Platz nicht reicht. Dafür sorgen `flex-1` (nimm den freien Platz) und `min-h-0` (du darfst auch kleiner werden). Die Detailseiten haben `min-h-dvh`, also mindestens die Fensterhöhe. Sie haben mehr Text und dürfen länger werden, sonst würde etwas abgeschnitten.
+
+Für Hover-Effekte reicht oft `hover:` vor der Klasse. Auf der Projekte-Seite soll sich aber das Cover und der Titel verändern, wenn man irgendwo auf die Karte zeigt. Dafür bekommt die Karte die Klasse `group`, und die Elemente darin reagieren mit `group-hover:`:
+
+```tsx
+<Link className="group …">
+  <div className="group-hover:scale-109 …">…</div>
+  <span className="group-hover:text-accent …">…</span>
+</Link>
+```
+
+`scale` vergrössert das Cover nur optisch. Der Platz im Layout bleibt gleich, darum verschieben sich die anderen Karten nicht. Dass sie dunkler werden, geht auch ohne JavaScript: `group-has-[a:hover]/liste:not-hover:opacity-45` heisst „wenn in der Liste ein Link gehovert wird, aber nicht dieses Element, dann 45 % Deckkraft“. `/liste` ist ein Name für die Gruppe, weil es hier zwei ineinander gibt.
+
+Quellen: [Theme Variables](https://tailwindcss.com/docs/theme), [Klassen erkennen](https://tailwindcss.com/docs/detecting-classes-in-source-files), [Hover und andere Zustände](https://tailwindcss.com/docs/hover-focus-and-other-states), [Höhe](https://tailwindcss.com/docs/height), [Mindesthöhe](https://tailwindcss.com/docs/min-height)
 
 ## 6. Schrift einbinden
 
@@ -134,7 +166,9 @@ import szene from "@/assets/homepage-szene.jpeg";
 
 `loading="eager"` lädt das Bild sofort, weil man es beim Öffnen der Seite gleich sieht.
 
-Quellen: [Static Exports](https://nextjs.org/docs/app/guides/static-exports), [Image](https://nextjs.org/docs/app/api-reference/components/image), [basePath](https://nextjs.org/docs/app/api-reference/config/next-config-js/basePath)
+Weil Next.js die Bilder nicht mehr verkleinert, müssen sie schon vorher klein genug sein. Die Projekt-Cover waren als PNG aus Figma 1,9 und 1,4 MB gross. Als JPEG sind es noch 0,28 und 0,19 MB, bei gleicher Auflösung. JPEG passt gut zu Fotos und Illustrationen. Das ist wichtig für die Ladezeit, weil grosse Bilder den LCP verschlechtern, also die Zeit, bis das grösste Element sichtbar ist.
+
+Quellen: [Static Exports](https://nextjs.org/docs/app/guides/static-exports), [Image](https://nextjs.org/docs/app/api-reference/components/image), [basePath](https://nextjs.org/docs/app/api-reference/config/next-config-js/basePath), [LCP](https://web.dev/articles/lcp), [Bildformate](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types)
 
 ## 8. Titel und Beschreibung der Seite
 
@@ -155,3 +189,43 @@ export const metadata: Metadata = {
 Das funktioniert nur in Server Components, also nicht in einer Datei mit `"use client"`.
 
 Quellen: [Metadata](https://nextjs.org/docs/app/getting-started/metadata-and-og-images), [generateMetadata](https://nextjs.org/docs/app/api-reference/functions/generate-metadata)
+
+## 9. Eine Vorlage für alle Projekte
+
+Die vier Projektseiten sehen gleich aus, nur der Inhalt ist anders. Es wäre unpraktisch, dafür vier Dateien zu pflegen. Deshalb gibt es nur eine: `app/projekte/[slug]/page.tsx`. Die eckigen Klammern stehen für einen Platzhalter in der URL. Bei `/projekte/projekt-01` ist `slug` also `projekt-01`.
+
+Die Inhalte liegen getrennt davon in `src/data/projekte.ts`. Will ich einen Text ändern oder ein Projekt hinzufügen, mache ich das nur dort. Die Karten auf der Übersicht und die Detailseiten passen sich an. Der Typ `Projekt` sorgt dafür, dass ich kein Feld vergesse. Nur `cover?` hat ein Fragezeichen und darf fehlen.
+
+Für vier Projekte braucht es keine Datenbank, und auf GitHub Pages liefe auch keine. Eine JSON-Datei ginge, aber in einer `.ts`-Datei prüft TypeScript die Inhalte, und die Bilder lassen sich direkt importieren. Solange die echten Texte fehlen, stehen die gemeinsamen Werte einmal in `platzhalter`. Mit `...platzhalter` werden sie in jedes Projekt kopiert.
+
+In der Seite wird zuerst der Platzhalter aus der URL gelesen und dann das passende Projekt gesucht:
+
+```tsx
+const { slug } = await params;
+const projekt = projekte.find((projekt) => projekt.slug === slug);
+if (!projekt) notFound();
+```
+
+`params` ist ein Promise, darum braucht es `await` und eine `async`-Funktion. Den Typ dazu liefert `PageProps<"/projekte/[slug]">`. Next.js erzeugt ihn selbst aus den Ordnern, deshalb muss man ihn nicht importieren. Findet sich kein Projekt, zeigt `notFound()` die 404-Seite.
+
+Weil die Seite als fertige Dateien exportiert wird, muss Next.js schon beim Build wissen, welche Projekte es gibt. Das sagt ihm `generateStaticParams()`. Daraus entsteht für jedes Projekt eine eigene HTML-Datei. Mit `dynamicParams = false` sind alle anderen Adressen eine 404-Seite.
+
+Der Titel im Browser-Tab hängt hier vom Projekt ab. Ein festes `metadata` reicht dafür nicht, deshalb gibt es `generateMetadata()`. Diese Funktion liest ebenfalls den `slug` und gibt den passenden Titel zurück.
+
+Übrigens liegt die Übersicht in `app/(main)/projekte/`, die Detailseiten aber in `app/projekte/`. In der URL sieht man davon nichts. Der Grund ist wieder die Navigation, die es nur auf der Übersicht gibt.
+
+Quellen: [Dynamic Routes](https://nextjs.org/docs/app/api-reference/file-conventions/dynamic-routes), [generateStaticParams](https://nextjs.org/docs/app/api-reference/functions/generate-static-params), [notFound](https://nextjs.org/docs/app/api-reference/functions/not-found), [PageProps](https://nextjs.org/docs/app/api-reference/file-conventions/page#page-props-helper), [Spread-Syntax](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax), [generateMetadata](https://nextjs.org/docs/app/api-reference/functions/generate-metadata)
+
+## 10. HTML, das auch ohne Design Sinn ergibt
+
+Man könnte fast alles mit `<div>` bauen und würde im Browser keinen Unterschied sehen. Screenreader und Suchmaschinen sehen aber nicht das Design, sondern die Elemente. Deshalb steht im Code das Element, das zum Inhalt passt:
+
+- Jede Seite hat genau eine `<h1>`. `<main>` enthält den Hauptinhalt, `<nav>` die Navigation.
+- Die Projektkarten sind eine Liste (`<ul>`), weil es eine Reihe gleicher Dinge ist.
+- Die Kompetenzbereiche sind eine `<dl>`. Das ist eine Liste aus Begriff (`<dt>`) und Beschreibung (`<dd>`), hier zum Beispiel „Konzept“ und der Satz dazu.
+
+Auch beim `alt`-Text kommt es auf den Inhalt an. Die Szene auf der Startseite hat eine Beschreibung, weil sie etwas über mich zeigt. Die Projekt-Cover haben `alt=""`. Der Titel steht schon direkt daneben, und ein Screenreader würde ihn sonst doppelt vorlesen. Weglassen darf man `alt` trotzdem nicht: Leer heisst „nur Dekoration“.
+
+In der Navigation sieht man die aktive Seite an der hellen Füllung. Damit das auch ohne Farbe klar ist, hat der Link zusätzlich `aria-current="page"`.
+
+Quellen: [`<dl>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dl), [`<nav>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/nav), [`alt` bei Image](https://nextjs.org/docs/app/api-reference/components/image#alt), [aria-current](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current)
