@@ -1,0 +1,38 @@
+name: CI
+
+# Prüft jeden Pull Request, bevor er auf main kommt, und danach main selbst
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read # gitleaks liest damit die Commits eines PR
+
+jobs:
+  lint-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      # Sicherheitslücken ab Stufe high in Abhängigkeiten
+      - run: npm audit --audit-level=high
+      # ESLint inkl. Verbot von Inline-Styles
+      - run: npm run lint
+      - run: npm run build
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # alle Commits laden, damit gitleaks auch alte prüft
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: false
