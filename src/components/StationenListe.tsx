@@ -1,3 +1,4 @@
+import ListenLinie from "@/components/ListenLinie";
 import StationText from "@/components/StationText";
 import { stationen } from "@/data/lebenslauf";
 
@@ -9,7 +10,7 @@ export default function StationenListe() {
         <li key={station.titel} className="group flex gap-4">
           <div aria-hidden="true" className="flex flex-col items-center">
             <div className="size-10 rounded-full border-10 border-accent bg-canvas" />
-            <div className="w-0.5 flex-1 bg-primary group-last:hidden" />
+            <ListenLinie />
           </div>
           <div className="flex-1 pt-2 pb-10 group-last:pb-0">
             <StationText station={station} />

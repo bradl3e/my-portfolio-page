@@ -32,6 +32,15 @@
   --text-label: 13px;
   --text-label--line-height: 18px;
   --text-label--letter-spacing: 0.04em;
+
+  /* Einblenden von unten, für Startseite und Handy-Menü */
+  --animate-erscheinen: erscheinen 600ms ease-out backwards;
+  @keyframes erscheinen {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
 }
 
 @theme inline {
@@ -67,5 +76,32 @@
     font-family: var(--font-mono);
     color: var(--color-primary);
     background: var(--color-canvas) url("../assets/galaxy-background.svg") center / cover fixed;
+  }
+}
+
+/* Blendet den Zeitstrahl dort aus, wo Titel und Stepper stehen */
+@utility mask-zeitstrahl {
+  --titel: 24px, transparent 40px 120px, black 144px;
+  --stepper: calc(100% - 116px), transparent calc(100% - 100px) calc(100% - 40px), black calc(100% - 24px);
+  mask-image: linear-gradient(black var(--titel), black var(--stepper));
+
+  @variant desktop {
+    --titel: 40px, transparent 56px 152px, black 168px;
+    --stepper: calc(100% - 148px), transparent calc(100% - 132px) calc(100% - 64px), black calc(100% - 48px);
+  }
+}
+
+/* Seitenwechsel. Der Name "cover" kommt aus ProjektCover */
+::view-transition {
+  pointer-events: none; /* die Seite bleibt während der Animation klickbar */
+}
+::view-transition-group(.cover) {
+  animation-duration: 400ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important; /* muss auch .cover oben schlagen */
   }
 }

@@ -1,43 +1,53 @@
-type ZeitstrahlProps = Readonly<{
-  nummer: number; // aktuelle Station, beginnt bei 1
-  anzahl: number;
-}>;
+"use client";
 
-const senkrecht = "absolute left-1/2 w-0.5 -translate-x-1/2 bg-primary";
-const waagrecht = "absolute top-[64%] h-0.5 -translate-y-1/2 bg-primary";
+import { useEffect } from "react";
+import { useParams } from "next/navigation";
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import Stepper from "@/components/Stepper";
+import ZeitstrahlFeld from "@/components/ZeitstrahlFeld";
+import { stationen } from "@/data/lebenslauf";
 
-// Linien hinter der Station. Ungerade Stationen: von oben kommend, nach rechts weiter.
-// Gerade Stationen: von links kommend, nach unten weiter.
-// Für Titel und Stepper wird die senkrechte Linie unterbrochen.
-export default function Zeitstrahl({ nummer, anzahl }: ZeitstrahlProps) {
-  const isFirst = nummer === 1;
-  const isLast = nummer === anzahl;
+// Station 1 liegt vor der ersten Ecke: Der Kreis rutscht zuerst die Linie hinunter
+const start = -0.4;
 
-  if (nummer % 2 === 1) {
-    return (
-      <div aria-hidden="true" className="absolute inset-0 -z-10 hidden tablet:block">
-        {isFirst ? (
-          <div className={`${senkrecht} top-[34%] bottom-[36%]`} />
-        ) : (
-          <>
-            <div className={`${senkrecht} top-0 h-6 desktop:h-10`} />
-            <div className={`${senkrecht} top-36 bottom-[36%] desktop:top-42`} />
-          </>
-        )}
-        {!isLast && <div className={`${waagrecht} right-0 left-1/2`} />}
-      </div>
-    );
-  }
+// Zeitstrahl ab Tablet. `weg` sagt, wo auf der Linie wir gerade sind
+// (0 = erste Ecke, 1 = Station 2, 2 = Station 3 …), alles Bewegte leitet sich davon ab.
+export default function Zeitstrahl() {
+  const nummer = Number(useParams<{ station: string }>().station);
+  const ziel = nummer === 1 ? start : nummer - 1;
+
+  const weg = useMotionValue(ziel);
+  const kreisHoehe = useTransform(weg, [start, 0], ["34%", "64%"]);
+  const reduzierteBewegung = useReducedMotion();
+
+  useEffect(() => {
+    const strecke = Math.abs(ziel - weg.get());
+    const fahrt = animate(weg, ziel, {
+      duration: reduzierteBewegung ? 0 : 0.7 + strecke * 0.3,
+      ease: "easeInOut",
+    });
+    return () => fahrt.stop();
+  }, [weg, ziel, reduzierteBewegung]);
 
   return (
-    <div aria-hidden="true" className="absolute inset-0 -z-10 hidden tablet:block">
-      <div className={`${waagrecht} right-1/2 left-0`} />
-      {!isLast && (
-        <>
-          <div className={`${senkrecht} top-[64%] bottom-29 desktop:bottom-37`} />
-          <div className={`${senkrecht} bottom-0 h-6 desktop:h-12`} />
-        </>
-      )}
-    </div>
+    <>
+      <div className="mask-zeitstrahl absolute inset-0 hidden overflow-clip tablet:block">
+        {stationen.map((station, index) => (
+          <ZeitstrahlFeld
+            key={station.titel}
+            station={station}
+            index={index}
+            weg={weg}
+            isCurrent={index === nummer - 1}
+          />
+        ))}
+        <motion.div
+          aria-hidden="true"
+          style={{ top: kreisHoehe }}
+          className="absolute left-1/2 size-10 -translate-1/2 rounded-full border-10 border-accent bg-canvas"
+        />
+      </div>
+      <Stepper nummer={nummer} anzahl={stationen.length} weg={weg} />
+    </>
   );
 }
