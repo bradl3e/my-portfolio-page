@@ -1,8 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Baut reine HTML/CSS/JS-Dateien in den Ordner out/ (nötig für GitHub Pages)
+  output: "export",
+  // Ohne Server kann Next.js keine Bilder zur Laufzeit optimieren
+  images: { unoptimized: true },
   turbopack: {
     rules: {
       "*.css": {

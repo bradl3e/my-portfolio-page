@@ -1,7 +1,37 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Design-Tokens aus dem Figma-Styleguide */
+@theme {
+  /* Farben */
+  --color-canvas: #16171a;
+  --color-raised: #232428;
+  --color-subtle: #3a3a3b;
+  --color-primary: #f4f2ed;
+  --color-secondary: #b4b1a8;
+  --color-accent: #e08a63;
+  --color-highlight: #63c9e0;
+
+  /* Schriftgrössen, jeweils mit Zeilenhöhe und Laufweite */
+  --text-display: 72px;
+  --text-display--line-height: 72px;
+  --text-display--letter-spacing: -0.015em;
+  --text-lead: 24px;
+  --text-lead--line-height: 34px;
+  --text-label: 13px;
+  --text-label--line-height: 18px;
+  --text-label--letter-spacing: 0.04em;
 }
 
+@theme inline {
+  /* Schriftart */
+  --font-mono: var(--font-iosevka-charon-mono), monospace;
+}
+
+/* Grundlage für die ganze Seite */
+@layer base {
+  body {
+    font-family: var(--font-mono);
+    color: var(--color-primary);
+    background: var(--color-canvas) url("../assets/galaxy-background.svg") center / cover fixed;
+  }
+}
