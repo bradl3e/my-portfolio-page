@@ -1,106 +1,157 @@
-# Learnings: Next.js, React und Motion
+# Learnings
 
-## Inhaltsverzeichnis
+Hier halte ich fest, was ich beim Bau meiner Portfolio-Seite über Next.js, React, TypeScript und Tailwind gelernt habe. Oft war meine erste Annahme falsch oder nur halb richtig. Deshalb schreibe ich auch auf, was ich zuerst dachte.
 
-- [1. Rendering und Client Components](#1-rendering-und-client-components)
-  - [1.1 Server Components, Motion und Hydration](#11-server-components-motion-und-hydration)
-  - [1.2 Die Client-Grenze bewusst setzen](#12-die-client-grenze-bewusst-setzen)
-  - [1.3 Ordnerstruktur im App Router](#13-ordnerstruktur-im-app-router)
-- [2. TypeScript im Root-Layout](#2-typescript-im-root-layout)
-  - [2.1 `children` und `ReactNode`](#21-children-und-reactnode)
-  - [2.2 `import type` und `Readonly`](#22-import-type-und-readonly)
-  - [2.3 Warum `strict: true`?](#23-warum-strict-true)
-- [3. Quellen und Projektkontext](#3-quellen-und-projektkontext)
+1. [Server und Client Components](#1-server-und-client-components)
+2. [TypeScript](#2-typescript)
+3. [Ordnerstruktur und Layouts](#3-ordnerstruktur-und-layouts)
+4. [Komponenten](#4-komponenten)
+5. [Tailwind und Design-Tokens](#5-tailwind-und-design-tokens)
+6. [Schrift einbinden](#6-schrift-einbinden)
+7. [Bilder und statischer Export](#7-bilder-und-statischer-export)
+8. [Titel und Beschreibung der Seite](#8-titel-und-beschreibung-der-seite)
 
-## 1. Rendering und Client Components
+## 1. Server und Client Components
 
-### 1.1 Server Components, Motion und Hydration
+Weil ich mit Motion (früher Framer Motion) arbeiten will, war meine erste Frage: Rendert Motion anders als der App Router von Next.js? Ich dachte, normale Komponenten werden auf dem Server gerendert und Motion-Komponenten nur im Browser.
 
-Meine erste Frage war, ob Motion (früher Framer Motion) anders rendert als der Next.js App Router. Zunächst dachte ich, Motion-Komponenten würden ausschliesslich im Browser gerendert und bräuchten deshalb `use client`.
+Das stimmt so nicht. Auch eine Komponente mit `"use client"` wird zuerst auf dem Server zu HTML gerendert. Danach lädt der Browser das JavaScript dazu und macht sie interaktiv. Das nennt man **Hydration**.
 
-Die Korrektur: Eine Client Component kann in Next.js zunächst auf dem Server vorgerendert werden. Im Browser lädt React anschliessend den JavaScript-Code und verbindet ihn mit dem bereits dargestellten HTML. Dieser Schritt heisst **Hydration**. Dadurch wird die Komponente interaktiv, zum Beispiel können Motion-Animationen im Browser ablaufen.
+Ich dachte auch, es sei vor allem für den Server langsamer, wenn man viele Komponenten auslagert. Entscheidend ist aber, wie viel JavaScript im Browser landet. Schreibe ich `"use client"` in die `page.tsx`, gehört alles, was sie importiert, zum Client-Teil, auch Text, der sich nie bewegt. Darum kommt `"use client"` nur in kleine Komponenten, die es wirklich brauchen.
 
-> [!INFO] Warum?
-> „Client Component“ bedeutet nicht „wird nur im Browser gerendert“. Es kennzeichnet eine Komponente, die Client-Funktionen wie State, Effects, Event-Handler oder browserabhängige Interaktivität verwenden darf. Next.js kann trotzdem HTML dafür auf dem Server erzeugen.
+Das hat auch Nachteile:
 
-Das Paket in diesem Projekt heisst `motion` und hat Version `^14.14.0`; Next.js ist `16.4.6`, React und React DOM sind `19.3.0`. Motion-Komponenten werden in einer Client Component verwendet. In der derzeitigen `src/app/layout.tsx` ist noch keine Motion-Komponente eingebunden.
+- Es gibt mehr Dateien.
+- Eine Server Component kann einer Client Component keine normalen Funktionen als Props übergeben.
+- Eine Client Component kann keine Server Component importieren. Sie kann sie aber als `children` bekommen.
 
-### 1.2 Die Client-Grenze bewusst setzen
+Im Projekt ist bisher nur `Navigation.tsx` eine Client Component. Sie fragt mit `usePathname()` ab, auf welcher Seite man gerade ist, und das geht nur mit `"use client"`.
 
-Mein ursprünglicher Gedanke war, `use client` in `page.tsx` einzutragen. Dabei stellte sich die Frage, ob die ganze Seite dadurch zur Client Component werden müsste. Die Lösung ist, interaktive Teile in eine separate, möglichst kleine Komponente auszulagern und die Client-Grenze dort zu setzen. So bleibt der übrige Seitenaufbau Server Component.
+Quellen: [Server and Client Components](https://nextjs.org/docs/app/getting-started/server-and-client-components), [usePathname](https://nextjs.org/docs/app/api-reference/functions/use-pathname)
 
-> [!TIP] Best Practice
-> Setze `'use client'` möglichst nahe an den interaktiven Teil. Die Direktive markiert die Grenze eines Client-Modul-Unterbaums: Auch die von dort importierten Module gehören zu diesem Client-Bereich. Eine kleine Client Component hält daher mehr UI auf dem Server und begrenzt den benötigten Browser-JavaScript-Code.
+## 2. TypeScript
 
-Es gibt dabei Trade-offs: Die Aufteilung bringt mehr Struktur und kann zusätzliche Dateien bedeuten. Ausserdem lassen sich Funktionen nicht einfach als Props von einer Server Component an eine Client Component übergeben, weil Funktionen nicht ohne Weiteres serialisierbar sind. Eine Client Component kann eine Server Component auch nicht direkt importieren. Ein gängiges Muster ist, die Server Component von aussen zu erzeugen und als `children` an eine Client Component zu übergeben.
+Motion funktioniert mit JavaScript genauso gut wie mit TypeScript. Ich habe trotzdem gewechselt, solange das Projekt noch fast leer war. Dafür musste ich die Dateien nicht kopieren, sondern nur von `.js` in `.tsx` umbenennen.
 
-> [!WARNING] Stolperstein
-> `use client` nicht vorsorglich auf die ganze Seite oder das Root-Layout setzen. Das vergrössert den Client-Bereich und kann unnötig mehr JavaScript in den Browser bringen. Erst prüfen, welche Komponente tatsächlich Interaktivität braucht.
+Meinen ersten richtigen Typfehler hatte ich im Layout bei `children`. Ohne Typ behandelt TypeScript den Wert als `any`, also „alles erlaubt, keine Prüfung“. Gemeldet wird das erst mit `strict: true` in der `tsconfig.json`. Ich hatte mich gefragt, warum man das normalerweise einschaltet. Genau deshalb: Sonst bleiben solche Stellen unbemerkt.
 
-### 1.3 Ordnerstruktur im App Router
+```tsx
+import type { ReactNode } from "react";
 
-Meine Notiz dazu: Komponenten wollte ich ausserhalb von `app/` ablegen, weil ich zunächst dachte, alles in `app/` werde zu einer URL. Genauer gesagt erzeugen im App Router vor allem Routing-Dateien und spezielle Konventionen wie `page.tsx` und `route.ts` Routen oder Endpunkte. Eine beliebige Komponenten-Datei in `app/` wird nicht automatisch zu einer URL. Komponenten können dort liegen; sie ausserhalb abzulegen, etwa in `src/components/`, ist eine mögliche Organisationsentscheidung.
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+```
 
-> [!INFO] Warum?
-> Der App Router leitet URLs aus der Ordnerstruktur und den dafür vorgesehenen Dateikonventionen ab. Nicht jeder Ordner und jede Datei ist selbst eine Route.
+- `children` ist der Inhalt, der in das Layout eingesetzt wird, zum Beispiel die aktuelle Seite.
+- `ReactNode` ist der Typ für alles, was React anzeigen kann: JSX, Text, Zahlen, `null` oder Listen davon.
+- `Readonly` heisst, dass die Props nicht verändert werden dürfen. In React sind Props sowieso nur zum Lesen da.
+- `import type` holt nur den Typ. Beim Build fällt die Zeile weg und landet nicht im Browser.
 
-## 2. TypeScript im Root-Layout
+Quellen: [React: TypeScript](https://react.dev/learn/typescript), [TSConfig: strict](https://www.typescriptlang.org/tsconfig/#strict)
 
-Das Root-Layout in `src/app/layout.tsx` nimmt `children` entgegen und rendert es innerhalb des `<body>`-Elements. Der aktuelle Typ ist `Readonly<{ children: ReactNode }>`.
+## 3. Ordnerstruktur und Layouts
 
-### 2.1 `children` und `ReactNode`
+Ich dachte zuerst, alles im Ordner `app/` werde automatisch zu einer URL. Das passiert aber nur, wenn im Ordner eine `page.tsx` oder `route.ts` liegt. Komponenten dürften also auch in `app/` liegen. Ich habe sie trotzdem in `src/components/`, weil Seiten und Bausteine so klar getrennt sind.
 
-`children` ist der Inhalt, den die nächsthöhere React-Struktur in das Layout einsetzt. Im Root-Layout ist das typischerweise die aktive Seite beziehungsweise der darunterliegende Layout-Baum. JSX-Ausdruck `{children}` gibt diesen Inhalt an dieser Stelle aus.
+Über den Ordner `(main)` bin ich zuerst gestolpert. Die Klammern machen ihn zu einer **Route Group**: Er sortiert nur und kommt in der URL nicht vor. `app/(main)/page.tsx` ist also weiterhin die Startseite `/`. Der Name ist frei wählbar, nur die Klammern haben eine Bedeutung.
 
-`ReactNode` ist der Typ für Werte, die React als Inhalt darstellen kann, etwa JSX-Elemente, Text, Zahlen, `null` und Sammlungen solcher Inhalte. Damit wird `children` passend typisiert, statt unkontrolliert als `any` behandelt zu werden.
+Gebraucht wird er wegen der Navigation. Home, Projekte und Kontakt haben sie unten, die Projekt-Detailseiten und der Lebenslauf in meinem Figma-Prototyp nicht. Deshalb gibt es zwei Layouts:
 
-> [!INFO] Warum?
-> Ein expliziter Typ lässt TypeScript prüfen, ob der übergebene Inhalt zu der erwarteten Form passt. `any` schaltet diese Prüfung für den betreffenden Wert weitgehend aus und kann Fehler verdecken.
+- `app/layout.tsx` gilt für alle Seiten und enthält `<html>`, `<body>` und die Schrift.
+- `app/(main)/layout.tsx` gilt nur für die Seiten in diesem Ordner und fügt die Navigation hinzu.
 
-Siehe: `src/app/layout.tsx`.
+Quellen: [Project Structure](https://nextjs.org/docs/app/getting-started/project-structure), [Route Groups](https://nextjs.org/docs/app/api-reference/file-conventions/route-groups), [Layouts and Pages](https://nextjs.org/docs/app/getting-started/layouts-and-pages)
 
-### 2.2 `import type` und `Readonly`
+## 4. Komponenten
 
-Für `ReactNode` steht oben im Layout `import type { ReactNode } from "react";`.
+Eine Komponente ist eine Funktion, die JSX zurückgibt. JSX sieht aus wie HTML, aber `class` heisst `className`, und in `{ }` steht JavaScript. Verwendet wird eine Komponente wie ein HTML-Tag:
 
-`import type` kennzeichnet einen Import, der nur für TypeScript-Typprüfungen gebraucht wird. Er wird nicht als Laufzeitwert benötigt. Das macht sichtbar, dass `ReactNode` keine Funktion oder Komponente ist, die der Code zur Laufzeit aufruft.
+```tsx
+<Button href="/projekte" variant="outline">Projekte</Button>
+```
 
-`Readonly<{ children: ReactNode }>` beschreibt Props, deren Eigenschaften nicht verändert werden sollen. React-Props behandelt man üblicherweise als schreibgeschützte Eingaben: Eine Komponente soll sie lesen und darstellen, nicht mutieren.
+`href` und `variant` sind Props, also die Eingaben der Komponente. Der Text dazwischen kommt als `children` an. So gibt es den Button nur einmal im Code, obwohl er auf der Seite mehrmals vorkommt.
 
-### 2.3 Warum `strict: true`?
+In der Navigation stehen die vier Links in einer Liste, und `map()` macht aus jedem Eintrag einen Button. Jeder braucht dabei einen eindeutigen `key`, damit React die Einträge auseinanderhalten kann.
 
-Ich wollte verstehen, warum man normalerweise `strict: true` statt `false` verwendet. Der strikte Modus schaltet eine Gruppe strengerer TypeScript-Prüfungen ein. So werden mögliche Probleme früher sichtbar, zum Beispiel Werte, die fehlen oder den erwarteten Typ nicht haben. Das kann beim Einstieg zunächst mehr Typfehler zeigen, hilft aber, unsichere Annahmen wie ein untypisiertes `children` zu erkennen.
+Quellen: [Props](https://react.dev/learn/passing-props-to-a-component), [Listen](https://react.dev/learn/rendering-lists)
 
-> [!TIP] Best Practice
-> Strenge Typprüfung beibehalten und die Typen an der Ursache korrekt setzen, statt Fehler pauschal mit `any` oder Abschalten von Prüfungen zu umgehen. Die konkrete Compiler-Konfiguration steht in `tsconfig.json`.
+## 5. Tailwind und Design-Tokens
 
-## 3. Quellen und Projektkontext
+Bei Tailwind steht fast jede Klasse für eine CSS-Eigenschaft. `flex flex-col` ordnet zum Beispiel Elemente untereinander an, und `p-6` ist ein Innenabstand von 24 px. Bei den Abständen gilt: Zahl mal 4 px.
 
-- [Motion for React – Dokumentation](https://motion.dev/docs/react)
-- [Next.js – Dokumentation](https://nextjs.org/docs)
+Die Farben und Schriftgrössen aus meinem Figma-Styleguide stehen in `globals.css` im Block `@theme`. Tailwind macht daraus eigene Klassen:
 
-Projektversionen laut `package.json`: Next.js `16.4.6`, React `19.3.0`, Motion `^14.14.0`.
+| In `globals.css` | Klasse im Code |
+|---|---|
+| `--color-accent` | `text-accent`, `bg-accent` |
+| `--text-display` | `text-display` |
 
+Ändert sich eine Farbe, muss ich sie so nur an einer Stelle anpassen.
 
----
-*Rohnotiz Abschnitt*
+Zwei Dinge, auf die man achten muss:
 
-eine Komponente ist eine Funktion, die JSX zurückgibt.
+- Tailwind sucht im Code nach ganzen Klassennamen. Etwas Zusammengesetztes wie `bg-${farbe}` findet es nicht. Darum stehen die Klassen in `Button.tsx` ausgeschrieben da.
+- Eigene Abstände wie `--spacing-md` verändern auch Klassen wie `max-w-md`. Das steht so nicht in der Doku, sondern kam bei einem Test heraus. Die Abstände aus Figma gibt es in Tailwind aber schon, eigene braucht es also nicht.
 
-export default function Hallo() {
-return <h1 className="text-accent">Hallo</h1>;
+Quellen: [Theme Variables](https://tailwindcss.com/docs/theme), [Klassen erkennen](https://tailwindcss.com/docs/detecting-classes-in-source-files)
+
+## 6. Schrift einbinden
+
+`Iosevka_Charon_Mono` sieht aus wie eine fertige Schrift, ist aber eine Funktion. Ich sage ihr, welche Stärken, Stile und Zeichen ich brauche. Next.js lädt die Schrift dann beim Build herunter und liefert sie mit der Seite aus.
+
+Am Anfang habe ich drei Fehler gemacht:
+
+- Der Import kam aus `next/dist/...`. Das sind interne Dateien von Next.js. Richtig ist `next/font/google`.
+- Ich habe die Funktion direkt in `className` eingesetzt, statt sie zuerst aufzurufen und `iosevka.variable` zu verwenden.
+- Im CSS stand der Name der Schrift. Next.js vergibt intern aber einen eigenen Namen, deshalb muss man auf die Variable verweisen:
+
+```css
+@theme inline {
+  --font-mono: var(--font-iosevka-charon-mono), monospace;
 }
+```
 
-- JSX sieht aus wie HTML, aber class heisst className.
-- In { } schreibst du JavaScript, z. B. {name}.
-- Eine Komponente benutzt du wie ein HTML-Tag: <Hallo />
+WebStorm meldet dabei „Cannot resolve custom property“. Das ist kein echter Fehler: Die Variable entsteht erst beim Build, und das kann der Editor nicht wissen.
 
+Quelle: [Fonts](https://nextjs.org/docs/app/getting-started/fonts)
 
-Tailwind: jede Klasse ist eine CSS-Eigenschaft.
+## 7. Bilder und statischer Export
 
-Merke: Importiere nie aus .../dist/..., das ist der Innenraum einer Library.
+GitHub Pages liefert nur fertige Dateien aus, dort läuft kein Node.js-Server. Mit `output: "export"` in der `next.config.mjs` erzeugt Next.js deshalb beim Build reines HTML, CSS und JavaScript im Ordner `out/`.
 
-Iosevka_Charon_Mono ist keine fertige Schrift, sondern eine Funktion. Wieso?
+Das hat Folgen:
 
-was macht: h-full antialiased und min-h-full flex flex-col in layout tsx
+- Next.js kann Bilder nicht mehr auf dem Server verkleinern. Darum steht `images: { unoptimized: true }` in der Konfiguration.
+- `cacheComponents` und `partialPrefetching` mussten raus, weil der Build sonst mit `PPR cannot be enabled in export mode` abbricht.
 
+Auch der Ort der Bilder spielt eine Rolle. Zuerst lagen sie in `public/images/` und hatten einen festen Pfad. Auf GitHub Pages liegt die Seite aber unter `/my-portfolio-page/`, und diesen Teil ergänzt Next.js bei festen Bildpfaden nicht. Die Bilder würden also fehlen. Jetzt liegen sie in `src/assets/` und werden importiert, dann stimmt der Pfad automatisch:
+
+```tsx
+import szene from "@/assets/homepage-szene.jpeg";
+
+<Image src={szene} alt="…" loading="eager" />
+```
+
+`loading="eager"` lädt das Bild sofort, weil man es beim Öffnen der Seite gleich sieht.
+
+Quellen: [Static Exports](https://nextjs.org/docs/app/guides/static-exports), [Image](https://nextjs.org/docs/app/api-reference/components/image), [basePath](https://nextjs.org/docs/app/api-reference/config/next-config-js/basePath)
+
+## 8. Titel und Beschreibung der Seite
+
+In der `layout.tsx` steht `export const metadata`, und mir war zuerst nicht klar, wer das überhaupt verwendet. Die Antwort: Next.js selbst. Es sucht in Layouts und Seiten nach genau diesem Namen und baut daraus die Tags im `<head>`.
+
+```tsx
+export const metadata: Metadata = {
+  title: {
+    default: "Brad – Portfolio",
+    template: "%s – Brad",
+  },
+  description: "Portfolio von Brad, …",
+};
+```
+
+`title` ist der Text im Browser-Tab. `default` gilt, wenn eine Seite keinen eigenen Titel hat. Hat sie einen, zum Beispiel „Projekte“, setzt Next.js ihn bei `%s` ein, und im Tab steht „Projekte – Brad“. Die `description` ist die Kurzbeschreibung für Suchmaschinen.
+
+Das funktioniert nur in Server Components, also nicht in einer Datei mit `"use client"`.
+
+Quellen: [Metadata](https://nextjs.org/docs/app/getting-started/metadata-and-og-images), [generateMetadata](https://nextjs.org/docs/app/api-reference/functions/generate-metadata)
