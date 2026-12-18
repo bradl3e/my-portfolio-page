@@ -20,6 +20,7 @@ Hier halte ich fest, was ich beim Bau meiner Portfolio-Seite über Next.js, Reac
 16. [Überblenden und Einblenden](#16-überblenden-und-einblenden)
 17. [Deployment mit GitHub Actions](#17-deployment-mit-github-actions)
 18. [Echte Inhalte](#18-echte-inhalte)
+19. [Lesbarkeit](#19-lesbarkeit)
 
 ## 1. Server und Client Components
 
@@ -177,7 +178,7 @@ import szene from "@/assets/homepage-szene.jpeg";
 
 `loading="eager"` lädt das Bild sofort, weil man es beim Öffnen der Seite gleich sieht.
 
-Weil Next.js die Bilder nicht mehr verkleinert, müssen sie schon vorher klein genug sein. Die Projekt-Cover waren als PNG aus Figma 1,9 und 1,4 MB gross. Als JPEG sind es noch 0,28 und 0,19 MB, bei gleicher Auflösung. JPEG passt gut zu Fotos und Illustrationen. Das ist wichtig für die Ladezeit, weil grosse Bilder den LCP verschlechtern, also die Zeit, bis das grösste Element sichtbar ist.
+Weil Next.js die Bilder nicht mehr verkleinert, müssen sie schon vorher klein genug sein. Die sechs Projekt-Cover waren zusammen 6,3 MB gross, jedes mit 2048 × 2048 px. Auf der Seite ist ein Cover höchstens 640 px breit. Mit 1200 px bleibt es auch auf hochauflösenden Bildschirmen scharf, und zusammen sind es noch 0,5 MB. JPEG passt gut zu Fotos und Illustrationen. Das ist wichtig für die Ladezeit, weil grosse Bilder den LCP verschlechtern, also die Zeit, bis das grösste Element sichtbar ist.
 
 Quellen: [Static Exports](https://nextjs.org/docs/app/guides/static-exports), [Image](https://nextjs.org/docs/app/api-reference/components/image), [basePath](https://nextjs.org/docs/app/api-reference/config/next-config-js/basePath), [LCP](https://web.dev/articles/lcp), [Bildformate](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types)
 
@@ -256,7 +257,7 @@ Nur `/lebenslauf` ohne Nummer gibt es nicht. Eine Weiterleitung in der `next.con
 
 ### Die Linien
 
-Die Linien sind schmale `<div>` mit Hintergrundfarbe. Ein Bild oder SVG aus Figma hätte eine feste Grösse, die Linien müssen aber bei jedem Fenster bis zum Rand reichen. Darum sind sie mit `absolute` und Prozentwerten platziert. Auch der Kreis sitzt auf diesem Punkt, bei 64 % der Höhe, und der Text richtet sich nach dem Kreis. So bleibt alles zusammen. Die Werte wie `-mt-[91px]` sind die Abstände aus Figma.
+Die Linien sind schmale `<div>` mit Hintergrundfarbe. Ein Bild oder SVG aus Figma hätte eine feste Grösse, die Linien müssen aber bei jedem Fenster bis zum Rand reichen. Darum sind sie mit `absolute` und Prozentwerten platziert. Auch der Kreis sitzt auf diesem Punkt, bei 64 % der Höhe, und der Text richtet sich nach dem Kreis. So bleibt alles zusammen. Die Höhe des Textes gegenüber dem Kreis kommt aus Figma.
 
 Im Design wechseln sich zwei Formen ab: Bei ungeraden Stationen steht der Text links, bei geraden rechts. Das prüft `index % 2 === 0`, also ob beim Teilen durch 2 kein Rest bleibt. Der Index zählt ab 0, Station 1 hat also den Index 0. So muss die Seite nicht in den Daten stehen.
 
@@ -266,7 +267,7 @@ Die Seite hat ab Tablet-Grösse eine Mindesthöhe, auf dem Desktop zum Beispiel 
 
 ### Der Stepper
 
-Die Schritte sind eine `<ol>`, weil hier die Reihenfolge zählt. Der aktuelle Schritt hat `aria-current="step"`. Das ist der passende Wert für einen Schritt in einem Ablauf, in der Navigation ist es `"page"`. Tailwind kann direkt darauf reagieren: `aria-[current=step]:text-canvas` färbt die Zahl dunkel. Aussehen und Bedeutung hängen so am selben Attribut und können nicht auseinanderlaufen. Weil ein Screenreader sonst nur „3“ vorlesen würde, hat jeder Link ein `aria-label` wie „Station 3“.
+Die Schritte sind eine `<ol>`, weil hier die Reihenfolge zählt. Der aktuelle Schritt hat `aria-current="step"`. Das ist der passende Wert für einen Schritt in einem Ablauf, in der Navigation ist es `"page"`. Weil ein Screenreader sonst nur „3“ vorlesen würde, hat jeder Link ein `aria-label` wie „Station 3“.
 
 Am Anfang gibt es kein „Zurück“ und am Ende kein „Weiter“. Die Buttons bleiben trotzdem sichtbar, damit der Stepper nicht springt. Ein Link kennt aber kein `disabled`, das gibt es nur bei Elementen wie `<button>`. Darum ist `href` beim `Button` jetzt freiwillig: Fehlt es, entsteht ein `<span>` mit `role="link"` und `aria-disabled="true"`. Man kann ihn nicht anklicken, und ein Screenreader erkennt ihn als deaktivierten Link.
 
@@ -278,7 +279,7 @@ Quellen: [Dynamic Routes](https://nextjs.org/docs/app/api-reference/file-convent
 
 Im Figma-Prototyp gab es eine reine Kontaktseite mit vier grossen Kacheln. Das war viel Platz für vier Links, und über mich stand fast nichts. Deshalb habe ich daraus „Über mich“ gemacht: oben ein Bild und ein Text, unten die Kontakte in klein.
 
-Überlegt habe ich mir auch, die Seite scrollbar zu machen. Home und Projekte füllen aber genau das Fenster, und so ist es hier auch. Ausserdem sieht man die Kontakte dann sofort. Damit das bei verschiedenen Fenstern aufgeht, hat das Bild keine feste Grösse: Es ist einen Drittel so breit wie der Inhalt, aber höchstens so gross wie 40 % der Fensterhöhe (`max-w-[40dvh]`). Der Titel steht neben dem Bild und nicht darüber, das spart Platz. Als der echte Text länger wurde, habe ich die Kontaktkacheln von 96 auf 56 px Höhe verkleinert. Name und Adresse stehen jetzt nebeneinander statt untereinander.
+Überlegt habe ich mir auch, die Seite scrollbar zu machen. Home und Projekte füllen aber genau das Fenster, und so ist es hier auch. Ausserdem sieht man die Kontakte dann sofort. Damit das bei verschiedenen Fenstern aufgeht, hat das Bild keine feste Grösse: Ab Tablet-Grösse ist es einen Viertel so breit wie der Inhalt (`tablet:w-1/4`). Der Titel steht neben dem Bild und nicht darüber, das spart Platz. Als der echte Text länger wurde, habe ich die Kontaktkacheln von 96 auf 56 px Höhe verkleinert. Name und Adresse stehen jetzt nebeneinander statt untereinander.
 
 Die Adresse ist `/ueber-mich` mit „ue“. Umlaute gehen in einer URL zwar, werden beim Kopieren aber oft zu Zeichen wie `%C3%BC`.
 
@@ -300,7 +301,7 @@ Beim Export wird daraus die Datei `404.html`. Genau diesen Namen sucht GitHub Pa
 
 Die Seite hat nur einen Button zur Startseite. Sie liegt ausserhalb von `(main)` und bekommt deshalb unten keine Navigation. Wer sich verirrt hat, braucht vor allem einen klaren Weg zurück.
 
-Quellen: [Grösse mit `size`](https://tailwindcss.com/docs/width), [dvh](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/length), [Zeichen in URLs](https://developer.mozilla.org/en-US/docs/Glossary/Percent-encoding), [`<section>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/section), [Link](https://nextjs.org/docs/app/api-reference/components/link), [`<a>` und `target`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#target), [noopener](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/noopener), [not-found](https://nextjs.org/docs/app/api-reference/file-conventions/not-found), [404 beim Export](https://nextjs.org/docs/app/guides/static-exports#deploying), [404 auf GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-custom-404-page-for-your-github-pages-site)
+Quellen: [Grösse mit `size`](https://tailwindcss.com/docs/width), [Zeichen in URLs](https://developer.mozilla.org/en-US/docs/Glossary/Percent-encoding), [`<section>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/section), [Link](https://nextjs.org/docs/app/api-reference/components/link), [`<a>` und `target`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#target), [noopener](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/noopener), [not-found](https://nextjs.org/docs/app/api-reference/file-conventions/not-found), [404 beim Export](https://nextjs.org/docs/app/guides/static-exports#deploying), [404 auf GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-custom-404-page-for-your-github-pages-site)
 
 ## 13. Responsive: Handy, Tablet, Desktop
 
@@ -402,7 +403,7 @@ Die Positionen der Felder rechnet der Code aus der Reihenfolge aus. Kommt eine S
 - **Lücken in der Linie:** Hinter Titel und Stepper soll nichts durchlaufen. Vorher bestand die Linie dort aus zwei Stücken, jetzt würden diese Lücken mitfahren. Stattdessen macht `mask-zeitstrahl` in der `globals.css` die Karte an diesen Stellen durchsichtig. Einfach eine Farbe dahinterlegen ging nicht, weil man sonst den Galaxy-Hintergrund nicht mehr sieht.
 - **`overflow-clip`:** schneidet ab, was neben dem Ausschnitt liegt. Bei `overflow-hidden` könnte der Browser den Bereich trotzdem noch verschieben.
 - **`inert`:** Die anderen Stationen sind nur ausserhalb des Bildes, nicht weg. Ohne `inert` würde ein Screenreader alle fünf vorlesen.
-- **`delay-700` im Stepper:** Die neue Zahl wird erst dunkel, wenn die orange Markierung fast da ist. Sonst wäre sie kurz dunkel auf dunkel.
+- **Farbe der Zahlen im Stepper:** Dunkel ist immer die Zahl, über der die orange Markierung gerade liegt, und nicht die, zu der sie unterwegs ist. Sonst wäre die Zielzahl kurz dunkel auf dunkel. `useMotionValueEvent()` meldet dafür jede Änderung von `weg`.
 
 ### Auf dem Handy
 
@@ -529,19 +530,25 @@ Quellen: [Quelle für GitHub Pages](https://docs.github.com/en/pages/getting-sta
 
 ### Sechs Projekte statt vier
 
-Geplant waren vier Projekte nebeneinander, jetzt sind es sechs. Kleinere Karten hätte man kaum noch erkannt, und mit einer zweiten Reihe hätte die Seite nicht mehr ins Fenster gepasst. Darum scrollt man die Liste seitlich. Zwei Punkte über der Navigation zeigen, dass es weitergeht und wo man gerade ist. Man kann sie auch anklicken, denn mit einer normalen Maus ist seitliches Scrollen mühsam.
+Geplant waren vier Projekte nebeneinander, jetzt sind es sechs. Kleinere Karten hätte man kaum noch erkannt, und mit einer zweiten Reihe hätte die Seite nicht mehr ins Fenster gepasst. Darum scrollt man die Liste seitlich.
 
-Das Scrollen macht der Browser selbst. Mit `grid-flow-col` legt das Grid neue Karten nach rechts statt nach unten, und `snap-x` lässt die Liste immer an einer Karte einrasten. JavaScript braucht es nur für die Punkte: `onScroll` rechnet aus, auf welcher Seite man ist, und `useState` merkt es sich. `useRef` gibt Zugriff auf die Liste, damit ein Klick sie mit `scrollTo` verschieben kann.
+Zuerst zeigten zwei Punkte, dass es weitergeht. Auf dem Desktop war das aber nicht klar genug, denn mit einer normalen Maus kann man kaum seitlich scrollen, und Punkte sehen nicht aus wie etwas zum Anklicken. Jetzt stehen dort die Zahlen 1 und 2 mit einem Pfeil links und rechts.
 
-Es gäbe dafür auch eine reine CSS-Lösung (`::scroll-marker`). Die können aber noch nicht alle Browser.
+Genau so ein Element gab es schon: den `Stepper` im Lebenslauf. Statt ihn zu kopieren, habe ich ihn allgemeiner gemacht. Was er bei einem Klick tun soll, bekommt er mit dem Prop `ziel`. Im Lebenslauf ist das ein Link auf eine andere Seite, bei den Projekten eine Funktion, die die Liste verschiebt. Darum kann auch `Button` jetzt beides sein: Mit `href` wird er zu einem Link, mit `onClick` zu einem echten `<button>`. Ein Link führt irgendwohin, ein Button macht etwas auf der Seite, und Screenreader sagen das auch so an.
 
-`ProjektListe` ist eine eigene Komponente, weil nur sie `"use client"` braucht. Die Karten bekommt sie als `children`, sie bleiben also Server Components.
+Das Scrollen macht der Browser selbst. Mit `grid-flow-col` legt das Grid neue Karten nach rechts statt nach unten, und `snap-x` lässt die Liste an einer Karte einrasten. `useScroll()` von Motion sagt, wie weit gescrollt ist. Daraus entsteht derselbe Wert `weg` wie im Lebenslauf, und die Markierung gleitet beim Scrollen mit.
+
+`ProjektListe` ist eine eigene Komponente, weil nur sie `"use client"` braucht. Die Karten selbst bekommt sie als `children`, sie bleiben also Server Components.
 
 Seitlich gescrollt wird nur im Querformat. Auf dem Handy und auf dem Tablet im Hochformat stehen die Projekte untereinander, weil man dort sowieso nach unten wischt.
 
 ### Zurück zur richtigen Karte
 
-Öffnet man Projekt 5 und geht zurück, wäre die Liste wieder ganz am Anfang. Darum hat jede Karte eine `id`, und der Zurück-Button führt zum Beispiel zu `/projekte#buba-workflow`. Der Browser scrollt dann von selbst zu dieser Karte. So findet auch das Cover wieder an seinen Platz.
+Öffnet man Projekt 5 und geht zurück, wäre die Liste wieder ganz am Anfang. Darum hat jede Karte eine `id`, und der Zurück-Button führt zum Beispiel zu `/projekte#buba-workflow`. Der Browser scrollt dann von selbst zu dieser Karte, aber nur so weit wie nötig. Damit blieb die Liste zwischen Seite 1 und 2 stehen. `ProjektListe` springt deshalb beim Öffnen gleich auf die ganze Seite. Das passiert in `useLayoutEffect`, also bevor der Browser etwas zeichnet. Mit `useEffect` würde man kurz die falsche Seite sehen.
+
+### Die Projektbilder
+
+Zuerst hatten nur drei Projekte ein Bild, und jedes sah anders aus, eines war zum Beispiel ein Screenshot. Nebeneinander passte das nicht zusammen. Jetzt sind alle sechs mit Gemini erzeugt, im Pixel-Art-Stil der Startseite und in den Farben der Seite. Damit sie einheitlich werden, habe ich zuerst nur den Stil beschrieben und danach jedes Motiv einzeln. Text im Bild habe ich ausgeschlossen, weil KI-Bilder oft Schreibfehler enthalten. Der leere Rand ist bei allen gleich stark zugeschnitten, so sind die Motive auch auf kleinen Karten erkennbar.
 
 ### Private Repositories
 
@@ -555,4 +562,18 @@ Im Lebenslauf für Bewerbungen stehen Telefonnummer, Geburtsdatum und eine Refer
 
 Das kleine Bild im Browser-Tab war noch das von Next.js. Liegt eine Datei `icon.svg` direkt in `app/`, verwendet Next.js automatisch diese. Ich habe den orangen Kreis aus dem Zeitstrahl genommen. Als SVG bleibt er in jeder Grösse scharf. Das Logo am Rand erscheint nur beim Entwickeln, `devIndicators: false` schaltet es ab.
 
-Quellen: [scrollTo](https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo), [grid-auto-flow](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/grid-auto-flow), [Scroll Snap](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll_snap), [scrollbar-width](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scrollbar-width), [useRef](https://react.dev/reference/react/useRef), [id](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/id), [Server Components als children](https://nextjs.org/docs/app/getting-started/server-and-client-components), [Bildformate](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types), [App Icons](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/app-icons), [devIndicators](https://nextjs.org/docs/app/api-reference/config/next-config-js/devIndicators)
+Quellen: [`<button>` und `<a>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button), [scrollTo](https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo), [useScroll](https://motion.dev/docs/react-use-scroll), [useMotionValueEvent](https://motion.dev/docs/react-use-motion-value-event), [useLayoutEffect](https://react.dev/reference/react/useLayoutEffect), [grid-auto-flow](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/grid-auto-flow), [Scroll Snap](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll_snap), [scrollbar-width](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scrollbar-width), [useRef](https://react.dev/reference/react/useRef), [id](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/id), [Server Components als children](https://nextjs.org/docs/app/getting-started/server-and-client-components), [Bildformate](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types), [App Icons](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/app-icons), [devIndicators](https://nextjs.org/docs/app/api-reference/config/next-config-js/devIndicators)
+
+## 19. Lesbarkeit
+
+Die langen Texte bei den Projekten, im Lebenslauf und bei „Über mich“ waren anstrengend zu lesen. Mein erster Gedanke war, dass die Schriftfarbe falsch ist. Der Kontrast war aber gut: Grauer Text hatte mindestens 6:1, empfohlen sind 4.5:1. Es lag an drei anderen Dingen.
+
+**Die Sterne.** Sie lagen mitten im Text und sahen aus wie Punkte oder Kommas. Darum liegt hinter längeren Texten jetzt eine dunkle Fläche, die den Hintergrund zu 88 % abdeckt. Der Galaxy-Hintergrund bleibt rundherum sichtbar. Die Fläche heisst `textflaeche` und steht als `@utility` in der `globals.css`, weil drei Stellen sie brauchen.
+
+**Die Grösse.** Im Figma-Design waren kleine Texte 13 und 14 px gross, einzelne sogar 12 px. Iosevka ist eine schmale Schrift und wirkt dadurch noch kleiner. Normaler Text ist jetzt 18 px gross, kleiner mindestens 15 px. Weil die Grössen als Tokens an einer Stelle stehen, musste ich dafür kaum Klassen ändern.
+
+**Grau und kursiv.** Das passt zu einem einzelnen Satz, aber nicht zu ganzen Absätzen. Längere Texte sind jetzt hell und gerade. Grau bleibt für Nebensachen wie den Untertitel.
+
+Grösserer Text braucht mehr Platz. Damit die Seiten trotzdem möglichst ins Fenster passen, sind dafür einige Abstände kleiner geworden.
+
+Quellen: [Kontrast nach WCAG](https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Understanding_WCAG/Perceivable/Color_contrast), [`@utility`](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-utilities), [`--alpha()`](https://tailwindcss.com/docs/functions-and-directives), [Theme-Variablen](https://tailwindcss.com/docs/theme)

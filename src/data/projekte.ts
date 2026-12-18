@@ -1,7 +1,10 @@
 import type { StaticImageData } from "next/image";
-import coverClearbrief from "@/assets/cover-clearbrief.png";
+import coverBubaWorkflow from "@/assets/cover-buba-workflow.jpeg";
+import coverClearbrief from "@/assets/cover-clearbrief.jpeg";
 import coverGeorag from "@/assets/cover-georag.jpeg";
-import coverPortfolio from "@/assets/homepage-szene.jpeg";
+import coverMdConverter from "@/assets/cover-md-converter.jpeg";
+import coverPortfolio from "@/assets/cover-portfolio.jpeg";
+import coverSportManagement from "@/assets/cover-sport-management.jpeg";
 
 export type Projekt = {
   slug: string; // Teil der URL: /projekte/clearbrief
@@ -75,9 +78,10 @@ export const projekte: Projekt[] = [
     nummer: "04",
     titel: "MD Converter",
     rahmen: "Eigenes Projekt, 2026",
+    cover: coverMdConverter,
     beschreibung: [
       "Ein Web-Tool, das PDF-, Word- und PowerPoint-Dateien in Markdown umwandelt und direkt im richtigen Ordner speichert.",
-      "Gelernt habe ich, wie Frontend und Backend über eine REST API zusammenarbeiten, was CORS ist und warum Einstellungen nicht in den Code gehören.",
+      "Gelernt habe ich, wie Frontend und Backend über eine REST API zusammenarbeiten und was CORS ist.",
     ],
     tech: ["Python", "FastAPI", "MarkItDown", "React", "Vite"],
     kompetenzen: [
@@ -91,6 +95,7 @@ export const projekte: Projekt[] = [
     nummer: "05",
     titel: "Buba Workflow",
     rahmen: "Eigenes Projekt, in Arbeit",
+    cover: coverBubaWorkflow,
     beschreibung: [
       "Ein Team aus KI-Agenten, das Code schreibt, Texte verfasst und Fragen aus eigenen Dokumenten beantwortet. Ein CEO-Agent zerlegt grosse Aufgaben und verteilt sie.",
       "Ein Dashboard zeigt live, welcher Agent gerade woran arbeitet.",
@@ -106,6 +111,7 @@ export const projekte: Projekt[] = [
     nummer: "06",
     titel: "Sport Management",
     rahmen: "Eigenes Projekt, in Planung",
+    cover: coverSportManagement,
     beschreibung: [
       "Eine App für Amateur-Fussballteams: Trainings und Spiele planen, Zu- und Absagen sammeln und die Mannschaftskasse führen.",
       "Das Projekt steht am Anfang. Zuerst kommen Gespräche mit Trainern, danach der erste Code.",

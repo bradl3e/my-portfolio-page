@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useParams } from "next/navigation";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import Button from "@/components/Button";
 import Stepper from "@/components/Stepper";
 import ZeitstrahlFeld from "@/components/ZeitstrahlFeld";
 import { stationen } from "@/data/lebenslauf";
@@ -47,7 +48,19 @@ export default function Zeitstrahl() {
           className="absolute left-1/2 size-10 -translate-1/2 rounded-full border-10 border-accent bg-canvas"
         />
       </div>
-      <Stepper nummer={nummer} anzahl={stationen.length} weg={weg} />
+      <Stepper
+        label="Stationen im Lebenslauf"
+        schrittName="Station"
+        nummer={nummer}
+        anzahl={stationen.length}
+        weg={weg}
+        ziel={(station) => ({ href: `/lebenslauf/${station}` })}
+        className="hidden tablet:flex"
+      >
+        <div className="mr-4 flex">
+          <Button href="/">Home</Button>
+        </div>
+      </Stepper>
     </>
   );
 }

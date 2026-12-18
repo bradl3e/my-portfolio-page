@@ -8,15 +8,15 @@ export const metadata: Metadata = { title: "Über mich" };
 export default function UeberMichPage() {
   return (
     <div className="flex w-full max-w-[1200px] flex-col gap-8 tablet:gap-6">
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8 desktop:gap-16">
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8 desktop:gap-10">
         <Image
           src={foto}
           alt="Porträt von Brad mit Brille, weissem Shirt und schwarzem Blazer"
           loading="eager"
-          className="w-full shrink-0 sm:w-1/3 tablet:max-w-[40dvh]"
+          className="w-full shrink-0 sm:w-1/3 tablet:w-1/4"
         />
 
-        <div className="space-y-4">
+        <div className="textflaeche space-y-4">
           <h1 className="text-display">Über mich</h1>
           <p>
             Ich heisse Brad, bin 24 Jahre alt, wohne im Kanton Wallis und studiere zurzeit in Bern. Meine

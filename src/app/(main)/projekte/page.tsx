@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Projekte" };
 export default function ProjektePage() {
   return (
     <>
-      <h1 className="mb-8 text-display tablet:mb-12 desktop:mb-16">Projekte</h1>
+      <h1 className="mb-8 text-display">Projekte</h1>
       <ProjektListe anzahl={projekte.length}>
         {projekte.map((projekt) => (
           // Die id ist das Ziel von „Zurück zu Alben“, so kommt man wieder bei derselben Karte an

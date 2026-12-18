@@ -31,7 +31,7 @@ Danach ist die Seite unter http://localhost:3000 erreichbar.
 
 ## Einsatz von KI
 
-Idee, Design in Figma, Inhalte und Entscheidungen sind von mir. Den Code hat zum grössten Teil Claude Code nach meinem Prototyp und meinen Vorgaben geschrieben, in Phasen, die ich einzeln geprüft und übernommen habe. Auch die Learnings und Texte sind mit Hilfe von KI entstanden.
+Idee, Design in Figma, Inhalte und Entscheidungen sind von mir. Den Code hat zum grössten Teil Claude Code nach meinem Prototyp und meinen Vorgaben geschrieben, in Phasen, die ich einzeln geprüft und übernommen habe. Auch die Learnings und Texte sind mit Hilfe von KI entstanden. Die Projektbilder sind mit Gemini erzeugt.
 
 # Researches, Libs and Doks
 

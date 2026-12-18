@@ -27,10 +27,10 @@
   --text-title--line-height: 32px;
   --text-lead: 24px;
   --text-lead--line-height: 26px;
-  --text-small: 16px;
-  --text-small--line-height: 22px;
-  --text-label: 13px;
-  --text-label--line-height: 18px;
+  --text-small: 17px;
+  --text-small--line-height: 25px;
+  --text-label: 15px;
+  --text-label--line-height: 20px;
   --text-label--letter-spacing: 0.04em;
 
   /* Einblenden von unten, für Startseite und Handy-Menü */
@@ -67,15 +67,25 @@
       --text-title: 36px;
       --text-title--line-height: 40px;
       --text-lead--line-height: 34px;
-      --text-small: 14px;
-      --text-small--line-height: 20px;
     }
   }
 
   body {
     font-family: var(--font-mono);
+    font-size: 18px;
     color: var(--color-primary);
     background: var(--color-canvas) url("../assets/galaxy-background.svg") center / cover fixed;
+  }
+}
+
+/* Ruhige Fläche hinter längeren Texten, damit keine Sterne zwischen den Buchstaben liegen */
+@utility textflaeche {
+  border-radius: 16px;
+  padding: 16px;
+  background: --alpha(var(--color-canvas) / 88%);
+
+  @variant tablet {
+    padding: 24px;
   }
 }
 
