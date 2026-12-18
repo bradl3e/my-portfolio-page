@@ -25,6 +25,8 @@ jobs:
       # ESLint inkl. Verbot von Inline-Styles
       - run: npm run lint
       - run: npm run build
+        env:
+          PORTFOLIO_TOKEN: ${{ secrets.PORTFOLIO_TOKEN }}
 
   secrets:
     runs-on: ubuntu-latest

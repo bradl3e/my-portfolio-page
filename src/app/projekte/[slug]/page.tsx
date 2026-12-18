@@ -42,7 +42,7 @@ export default async function ProjektPage({ params }: PageProps<"/projekte/[slug
         <p className="text-label tracking-normal">{`<Tech: ${projekt.tech.join(", ")}>`}</p>
 
         <div className="flex flex-col gap-3 tablet:flex-row tablet:gap-2">
-          <Button href={`/projekte#${projekt.slug}`}>Zurück zu Alben</Button>
+          <Button href={`/projekte#${projekt.slug}`}>Zurück zu den Projekten</Button>
           <Button href={projekt.link} variant="filled">
             {projekt.link ? "Auf GitHub ansehen" : "Repository ist privat"}
           </Button>

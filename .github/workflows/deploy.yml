@@ -32,6 +32,8 @@ jobs:
       - run: npm run build
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          # Nur lesen von Metadaten, für das Diagramm auf „Über mich“
+          PORTFOLIO_TOKEN: ${{ secrets.PORTFOLIO_TOKEN }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: out

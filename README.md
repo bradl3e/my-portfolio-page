@@ -9,6 +9,8 @@ Meine persönliche Website mit Projekten und Lebenslauf, entstanden als Einzelar
 - Next.js (App Router, statischer Export), React und TypeScript
 - Tailwind CSS
 - Motion und View Transitions für die Animationen
+- GitHub API und D3.js für das Diagramm der Programmiersprachen
+- Spotify iFrame API für den Plattenspieler
 - GitHub Actions für Prüfung und Veröffentlichung auf GitHub Pages
 
 ## Lokal starten
@@ -20,12 +22,15 @@ npm run dev
 
 Danach ist die Seite unter http://localhost:3000 erreichbar.
 
+Das Diagramm auf „Über mich“ braucht ein GitHub-Token, das nur Metadaten lesen darf (Fine-grained Token, „Metadata: Read-only“). Lokal steht es in der Datei `.env.local` als `PORTFOLIO_TOKEN=…`, auf GitHub als Repository secret mit demselben Namen. Ohne Token wird der Abschnitt weggelassen, der Rest funktioniert trotzdem.
+
 ## Aufbau
 
 | Ordner | Inhalt |
 |---|---|
 | `src/app/` | Seiten und Layouts |
 | `src/components/` | Bausteine |
+| `src/lib/` | Anbindung von GitHub und Spotify |
 | `src/data/` | Texte zu Projekten, Lebenslauf und Kontakt |
 | `docs/LEARNINGS.md` | Entscheidungen, Begründungen und Quellen |
 

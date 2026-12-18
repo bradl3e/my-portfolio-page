@@ -40,7 +40,9 @@ export default function ZeitstrahlFeld({ station, index, weg, isCurrent }: Zeits
         </>
       )}
       <div
-        className={`absolute -mt-[115px] w-max max-w-[340px] lg:max-w-[468px] ${isFirst ? "top-[34%]" : "top-[64%]"} ${
+        className={`absolute w-max max-w-[340px] lg:-mt-[115px] lg:max-w-[468px] ${
+          isFirst ? "top-[34%] -mt-[115px]" : "top-[64%] -mt-[165px]"
+        } ${
           isLinks ? "right-1/2 mr-8 text-right desktop:mr-10" : "left-1/2 ml-8 desktop:ml-10"
         }`}
       >

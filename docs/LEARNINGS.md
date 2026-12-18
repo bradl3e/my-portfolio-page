@@ -21,6 +21,8 @@ Hier halte ich fest, was ich beim Bau meiner Portfolio-Seite über Next.js, Reac
 17. [Deployment mit GitHub Actions](#17-deployment-mit-github-actions)
 18. [Echte Inhalte](#18-echte-inhalte)
 19. [Lesbarkeit](#19-lesbarkeit)
+20. [Daten von GitHub](#20-daten-von-github)
+21. [Der Plattenspieler](#21-der-plattenspieler)
 
 ## 1. Server und Client Components
 
@@ -263,7 +265,9 @@ Im Design wechseln sich zwei Formen ab: Bei ungeraden Stationen steht der Text l
 
 Beim Testen liess sich plötzlich kein Button mehr anklicken, obwohl alles richtig aussah. Der unsichtbare Kasten um die Linien lag über der ganzen Seite und fing die Klicks ab. Darum haben Titel und Stepper `z-10` und liegen so über dem Kasten. Umgekehrt ginge es auch, dann könnte man aber den Text der Station nicht mehr markieren.
 
-Die Seite hat ab Tablet-Grösse eine Mindesthöhe, auf dem Desktop zum Beispiel `min-h-[768px]`. Sonst würde der Text bei kleinen Fenstern in den Stepper laufen. Dann scrollt man lieber ein wenig.
+Auf schmalen Tablets hat die Seite eine Mindesthöhe von 700 px. Der Text braucht dort mehr Zeilen und würde in niedrigen Fenstern sonst in den Stepper laufen. Dann scrollt man lieber ein wenig.
+
+Die Stationen haben die Adressen `/lebenslauf/1` bis `/lebenslauf/5`. Wer nur `/lebenslauf` eintippt, sah zuerst die 404-Seite. Darum gibt es dort eine kleine Seite, die mit `redirect()` zur ersten Station weiterleitet. Ein Server könnte das direkt beantworten, GitHub Pages liefert aber nur fertige Dateien aus. Die Weiterleitung passiert deshalb erst im Browser.
 
 ### Der Stepper
 
@@ -271,7 +275,7 @@ Die Schritte sind eine `<ol>`, weil hier die Reihenfolge zählt. Der aktuelle Sc
 
 Am Anfang gibt es kein „Zurück“ und am Ende kein „Weiter“. Die Buttons bleiben trotzdem sichtbar, damit der Stepper nicht springt. Ein Link kennt aber kein `disabled`, das gibt es nur bei Elementen wie `<button>`. Darum ist `href` beim `Button` jetzt freiwillig: Fehlt es, entsteht ein `<span>` mit `role="link"` und `aria-disabled="true"`. Man kann ihn nicht anklicken, und ein Screenreader erkennt ihn als deaktivierten Link.
 
-Quellen: [Dynamic Routes](https://nextjs.org/docs/app/api-reference/file-conventions/dynamic-routes), [Was beim Export nicht geht](https://nextjs.org/docs/app/guides/static-exports#unsupported-features), [Position](https://tailwindcss.com/docs/position), [z-index](https://tailwindcss.com/docs/z-index), [ARIA-Varianten](https://tailwindcss.com/docs/hover-focus-and-other-states#aria-states), [`<ol>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/ol), [aria-current](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current), [aria-disabled](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-disabled), [aria-hidden](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-hidden), [aria-label](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-label)
+Quellen: [redirect](https://nextjs.org/docs/app/api-reference/functions/redirect), [Dynamic Routes](https://nextjs.org/docs/app/api-reference/file-conventions/dynamic-routes), [Was beim Export nicht geht](https://nextjs.org/docs/app/guides/static-exports#unsupported-features), [Position](https://tailwindcss.com/docs/position), [z-index](https://tailwindcss.com/docs/z-index), [ARIA-Varianten](https://tailwindcss.com/docs/hover-focus-and-other-states#aria-states), [`<ol>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/ol), [aria-current](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current), [aria-disabled](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-disabled), [aria-hidden](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-hidden), [aria-label](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-label)
 
 ## 12. Über mich und 404-Seite
 
@@ -322,7 +326,9 @@ Ein quer gehaltenes Handy ist 844 px breit, ein Tablet im Hochformat 768 px. Nac
 | ohne Zusatz | Handy hochkant | oben, hinter einem Menü-Button |
 | `phone-landscape:` | Handy quer | oben, direkt sichtbar |
 | `tablet:` | ab 768 px Breite und 600 px Höhe | unten |
-| `desktop:` | ab 1280 px Breite und 600 px Höhe | unten |
+| `desktop:` | ab 1280 px Breite und 768 px Höhe | unten |
+
+Zuerst galt auch `desktop` schon ab 600 px Höhe. Auf kleinen Laptops bleiben im Browser aber oft nur etwa 650 px übrig, und mit den grossen Desktop-Titeln musste man auf „Projekte“ und im Lebenslauf ein kleines Stück scrollen. Jetzt beginnt `desktop` erst ab 768 px Höhe. Niedrige Laptops bekommen die Tablet-Werte, also kleinere Titel und Abstände. Zusätzlich hängt die Breite der Projektliste von der Fensterhöhe ab (`170dvh`), damit die quadratischen Cover nicht zu hoch werden. So passt beides ohne Scrollen ins Fenster.
 
 Für Dinge, die nur vom Format abhängen, gibt es `portrait:` und `landscape:`. Auf der Projekt-Detailseite steht das Bild im Querformat neben dem Text, im Hochformat darüber.
 
@@ -342,7 +348,9 @@ Im Code steht überall nur `text-display`. Das klappt, weil Tailwind die Grösse
 
 ### Das Menü auf dem Handy
 
-Der `Header` merkt sich mit `useState`, ob das Menü offen ist. Ein Klick auf den Button ändert den Wert, und React zeichnet den Header neu. Offen liegt er mit `fixed inset-0` über der ganzen Seite.
+Der `Header` merkt sich mit `useState`, ob das Menü offen ist. Ein Klick auf den Button ändert den Wert, und React zeichnet den Header neu. Das offene Menü füllt mit `fixed` den ganzen Platz unter der Kopfzeile.
+
+Zuerst war beim Öffnen der ganze Header `fixed`. Im Lebenslauf lag dann der Titel über dem X, und man konnte das Menü nicht mehr schliessen. Das hatte zwei Gründe. Ein Element mit `fixed` braucht keinen Platz mehr, darum rutschte die Seite nach oben. Und der Titel hatte wie der Header `z-10`. Bei gleichem Wert liegt das Element oben, das später im HTML steht. Jetzt ist der Header offen `sticky`, so behält er seinen Platz, und mit `z-20` liegt er immer zuoberst.
 
 Der Header steht im Root-Layout und bleibt beim Seitenwechsel bestehen. Das Menü würde also offen bleiben, wenn man auf einen Link tippt. Darum schliesst es der Klick gleich mit. Für Screenreader sagt `aria-expanded`, ob das Menü offen ist, und der Button heisst je nach Zustand „Menü öffnen“ oder „Menü schliessen“.
 
@@ -352,7 +360,7 @@ Die Links selbst kommen aus derselben `Navigation` wie auf dem Desktop. Sie steh
 
 Auf dem Handy wäre der Zeitstrahl mit einer Station pro Seite mühsam. Deshalb zeigt `StationenListe` dort alle fünf Stationen untereinander, und der Stepper fällt weg. Der Text einer Station ist in beiden Fällen gleich, darum hat er eine eigene Komponente: `StationText`.
 
-Quellen: [Responsive Design](https://tailwindcss.com/docs/responsive-design), [Eigene Varianten](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-variants), [Theme-Variablen](https://tailwindcss.com/docs/theme), [Media Queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using), [useState](https://react.dev/reference/react/useState), [Layouts](https://nextjs.org/docs/app/getting-started/layouts-and-pages), [aria-expanded](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-expanded)
+Quellen: [Media Query für die Höhe](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/height), [dvh](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/length), [position](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/position), [z-index und Stapelreihenfolge](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Positioned_layout/Stacking_context), [Responsive Design](https://tailwindcss.com/docs/responsive-design), [Eigene Varianten](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-variants), [Theme-Variablen](https://tailwindcss.com/docs/theme), [Media Queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using), [useState](https://react.dev/reference/react/useState), [Layouts](https://nextjs.org/docs/app/getting-started/layouts-and-pages), [aria-expanded](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-expanded)
 
 ## 14. Motion: der Linie folgen
 
@@ -417,7 +425,7 @@ Quellen: [Layouts](https://nextjs.org/docs/app/api-reference/file-conventions/la
 
 ## 15. Das Cover wächst zur Detailseite
 
-Klickt man auf eine Projektkarte, wandert das Cover an seinen Platz auf der Detailseite und wird dabei grösser. „Zurück zu Alben“ macht dasselbe rückwärts. So sieht man, dass es dasselbe Projekt ist und nicht einfach eine neue Seite.
+Klickt man auf eine Projektkarte, wandert das Cover an seinen Platz auf der Detailseite und wird dabei grösser. „Zurück zu den Projekten“ macht dasselbe rückwärts. So sieht man, dass es dasselbe Projekt ist und nicht einfach eine neue Seite.
 
 ### Warum nicht mit Motion
 
@@ -477,7 +485,7 @@ In den `@keyframes` steht nur `from`, also unsichtbar und 16 px tiefer. Das Ende
 
 Die Wartezeit kommt aus `[animation-delay:150ms]`. Die Tailwind-Klasse `delay-150` sieht passend aus, gilt aber nur für `transition`. Beim ersten Versuch erschien trotzdem alles gleichzeitig: `animation` ist eine Kurzform und setzt auch die Verzögerung, nämlich auf 0. Weil `motion-safe:animate-erscheinen` im fertigen CSS weiter unten stand, gewann die 0. Mit `motion-safe:` vor beiden Klassen stimmt die Reihenfolge.
 
-Im Menü blenden nur die Links ein, nicht der dunkle Hintergrund. Der Header wird beim Öffnen zu einer Fläche über der ganzen Seite, und dahinter rutscht der Inhalt nach oben. Das würde man durch einen halb durchsichtigen Hintergrund sehen.
+Im Menü blenden nur die Links ein, nicht der dunkle Hintergrund. Sonst würde man kurz die Seite durch das halb durchsichtige Menü sehen. Die Variante `*:` gibt die Animation an das Element im Menü weiter, darum braucht es kein zusätzliches `<div>`.
 
 `motion-safe:` bedeutet, dass die Klasse nur gilt, wenn niemand „Bewegung reduzieren“ eingestellt hat. Das Überblenden der Seiten schaltet dann die Media Query aus [Kapitel 15](#15-das-cover-wächst-zur-detailseite) ab.
 
@@ -485,7 +493,7 @@ Im Menü blenden nur die Links ein, nicht der dunkle Hintergrund. Der Header wir
 
 Bewegte Sterne, Schreibmaschinen-Text und Maus-Effekte. Sie erklären nichts, laufen ständig und lenken vom Inhalt ab.
 
-Quellen: [template.js](https://nextjs.org/docs/app/api-reference/file-conventions/template), [`<ViewTransition>`](https://react.dev/reference/react/ViewTransition), [Eigene Animationen in Tailwind](https://tailwindcss.com/docs/animation#customizing-your-theme), [transition-delay](https://tailwindcss.com/docs/transition-delay), [motion-safe](https://tailwindcss.com/docs/hover-focus-and-other-states#prefers-reduced-motion), [@keyframes](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@keyframes), [animation-fill-mode](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-fill-mode), [animation-delay](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-delay), [animation](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation)
+Quellen: [Variante `*:`](https://tailwindcss.com/docs/hover-focus-and-other-states#styling-direct-children), [template.js](https://nextjs.org/docs/app/api-reference/file-conventions/template), [`<ViewTransition>`](https://react.dev/reference/react/ViewTransition), [Eigene Animationen in Tailwind](https://tailwindcss.com/docs/animation#customizing-your-theme), [transition-delay](https://tailwindcss.com/docs/transition-delay), [motion-safe](https://tailwindcss.com/docs/hover-focus-and-other-states#prefers-reduced-motion), [@keyframes](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@keyframes), [animation-fill-mode](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-fill-mode), [animation-delay](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-delay), [animation](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation)
 
 ## 17. Deployment mit GitHub Actions
 
@@ -572,8 +580,80 @@ Die langen Texte bei den Projekten, im Lebenslauf und bei „Über mich“ waren
 
 **Die Grösse.** Im Figma-Design waren kleine Texte 13 und 14 px gross, einzelne sogar 12 px. Iosevka ist eine schmale Schrift und wirkt dadurch noch kleiner. Normaler Text ist jetzt 18 px gross, kleiner mindestens 15 px. Weil die Grössen als Tokens an einer Stelle stehen, musste ich dafür kaum Klassen ändern.
 
-**Grau und kursiv.** Das passt zu einem einzelnen Satz, aber nicht zu ganzen Absätzen. Längere Texte sind jetzt hell und gerade. Grau bleibt für Nebensachen wie den Untertitel.
+**Grau und kursiv.** Das passt zu einem einzelnen Satz, aber nicht zu ganzen Absätzen. Längere Texte sind jetzt hell und gerade. Das gilt auch für den Satz auf der Startseite. Grau bleibt für Nebensachen wie den Untertitel im Lebenslauf.
 
 Grösserer Text braucht mehr Platz. Damit die Seiten trotzdem möglichst ins Fenster passen, sind dafür einige Abstände kleiner geworden.
 
-Quellen: [Kontrast nach WCAG](https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Understanding_WCAG/Perceivable/Color_contrast), [`@utility`](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-utilities), [`--alpha()`](https://tailwindcss.com/docs/functions-and-directives), [Theme-Variablen](https://tailwindcss.com/docs/theme)
+Zwei Fehler habe ich erst später bemerkt, weil ich nur die üblichen Fenstergrössen angeschaut hatte. Dazwischen lief die E-Mail-Adresse aus ihrer Kachel, und in der letzten Station verschwand eine Zeile hinter der Navigation. Die vier Kontakte stehen jetzt erst ab Desktop nebeneinander, vorher zwei mal zwei. Der Text der Stationen sitzt auf schmalen Fenstern etwas höher. Daraus habe ich gelernt, auch die Grössen dazwischen zu testen und nicht nur typische Geräte.
+
+Quellen: [Kontrast nach WCAG](https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Understanding_WCAG/Perceivable/Color_contrast), [`@utility`](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-utilities), [`--alpha()`](https://tailwindcss.com/docs/functions-and-directives), [Theme-Variablen](https://tailwindcss.com/docs/theme), [Responsive Design](https://tailwindcss.com/docs/responsive-design)
+
+## 20. Daten von GitHub
+
+Auf „Über mich“ zeigt ein Diagramm, in wie vielen meiner GitHub-Projekte welche Sprache vorkommt. Diese Zahlen schreibe ich nicht selbst auf, sie kommen von der GitHub API.
+
+### Wann die Daten geladen werden
+
+Die Seite wird als fertige Dateien auf GitHub Pages abgelegt. Darum fragt `lib/github.ts` schon beim Build nach und nicht erst im Browser. Das hat drei Vorteile: Besucher müssen nicht auf eine Antwort warten, GitHub bekommt nicht bei jedem Besuch Anfragen, und das Token bleibt geheim. Der Nachteil ist, dass sich die Zahlen erst beim nächsten Deployment ändern. Für so ein Diagramm reicht das.
+
+`"force-cache"` sagt Next.js, dass es Antworten behalten soll. Lokal wird GitHub so nicht bei jedem Neuladen gefragt. Beim Deployment beginnt der Build ohne diesen Speicher und holt alles frisch.
+
+### Das Token
+
+Fast alle meine Repositories sind privat, ohne Anmeldung sieht man sie nicht. Dafür gibt es ein Token, das nur Metadaten lesen darf. Mit ihm könnte also niemand meinen Code öffnen. Es liegt als Secret bei GitHub, und `deploy.yml` gibt es nur an den Build weiter.
+
+Es ist ein Repository secret und kein Environment secret. Das Environment `github-pages` gehört nämlich zum Job `deploy`, die Daten werden aber im Job `build` geladen.
+
+Auch die Namen der privaten Projekte sollen nirgends auftauchen. `ladeProgrammiersprachen()` gibt deshalb nur die gezählten Sprachen zurück. In den fertigen Dateien habe ich nachgesehen, dass weder Namen noch Token drinstehen.
+
+### Seitenweise laden und zusammenzählen
+
+GitHub schickt höchstens 100 Repositories auf einmal. Gibt es mehr, steht im Header `link` die Adresse der nächsten Seite. Die `while`-Schleife folgt ihr, bis keine mehr kommt. Bei mir reicht eine Seite, aber so stimmt das Ergebnis auch später noch.
+
+Danach wird jedes Projekt nach seinen Sprachen gefragt. `Promise.all()` schickt diese Anfragen gleichzeitig los, das geht schneller als eine nach der anderen. Am Schluss zählt `rollups()` aus D3, wie oft jede Sprache vorkommt.
+
+Ich zähle Projekte und nicht die Menge Code. GitHub würde auch die Anzahl Bytes liefern, aber Jupyter Notebooks speichern ihre Ausgaben mit und wären dadurch viel zu gross.
+
+Klappt die Abfrage nicht, gibt die Funktion `null` zurück, und der Abschnitt fehlt einfach. Ein Ausfall bei GitHub soll nicht verhindern, dass ich die Seite veröffentlichen kann.
+
+### Das Diagramm
+
+Es sind Balken und kein Kreis, weil ein Projekt oft mehrere Sprachen enthält. Die Teile ergeben zusammen also kein Ganzes. Der graue Balken dahinter steht für alle Projekte.
+
+D3 könnte das Diagramm auch selbst zeichnen. Dann würden aber D3 und React beide das HTML verändern. Darum rechnet D3 nur: `scaleLinear()` macht aus einer Anzahl eine Breite, `scaleBand()` verteilt die Zeilen. Das SVG schreibt React. Weil beides beim Build passiert, muss der Browser D3 gar nicht laden.
+
+Die Balken wachsen, sobald man zu ihnen scrollt. Das macht `whileInView` von Motion. Mit dem Import aus `motion/react-client` geht das auch in einer Server Component.
+
+### Die Navigation bleibt stehen
+
+„Über mich“ ist jetzt länger als das Fenster, und die Navigation wäre erst ganz unten erschienen. Mit `sticky` bleibt sie am unteren Rand stehen. Eine dunkle Fläche dahinter sorgt dafür, dass zwischen den Buttons kein Text durchscheint.
+
+Quellen: [Daten laden](https://nextjs.org/docs/app/getting-started/fetching-data), [fetch in Next.js](https://nextjs.org/docs/app/api-reference/functions/fetch), [Umgebungsvariablen](https://nextjs.org/docs/app/guides/environment-variables), [Repositories auflisten](https://docs.github.com/en/rest/repos/repos), [Pagination](https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api), [Rechte für Tokens](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens), [Secrets in Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets), [Promise.all](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all), [D3 mit React](https://d3js.org/getting-started), [rollups](https://d3js.org/d3-array/group), [scaleLinear](https://d3js.org/d3-scale/linear), [scaleBand](https://d3js.org/d3-scale/band), [Motion in Server Components](https://motion.dev/docs/react-installation), [whileInView](https://motion.dev/docs/react-scroll-animations)
+
+## 21. Der Plattenspieler
+
+Auf „Über mich“ kann man hören, was bei mir beim Arbeiten läuft. Daneben liegt eine Schallplatte, die sich nur dreht, wenn wirklich Musik spielt.
+
+### Warum der Player von Spotify
+
+Zuerst wollte ich meine meistgehörten Künstler als Diagramm zeigen. Spotify liefert aber keine Abspielzahlen, und die Regeln für Entwickler verbieten eigene Auswertungen. Auch dauerhaft speichern darf man die Daten nicht, und genau das würde mein Build tun. Der eingebettete Player ist dagegen für fremde Websites gedacht und braucht kein Token.
+
+Spotify bietet ihn auch als einfaches `<iframe>` an. Dann wüsste meine Seite aber nicht, ob gerade Musik läuft. Die iFrame API meldet das mit dem Ereignis `playback_update`. Daraus wird der State `spielt`, und der steuert die Platte.
+
+### Erst nach einem Klick
+
+Beim Laden des Players erfährt Spotify zum Beispiel die IP-Adresse. Das soll nicht einfach beim Öffnen der Seite passieren. Darum wird das Script erst geladen, wenn man auf „Player laden“ klickt. Der Platz ist vorher schon gleich gross, so verschiebt sich beim Laden nichts.
+
+Wird Spotify blockiert, zum Beispiel von einem Werbeblocker, erscheint stattdessen ein Link zur Playlist.
+
+### Fremder Code neben React
+
+Spotify ersetzt ein Element der Seite durch sein eigenes. Wäre es ein Element von React, würde React später etwas suchen, das es nicht mehr gibt. Darum erstelle ich es mit `document.createElement()` selbst. React kennt nur den Kasten darum herum, auf den `useRef` zeigt.
+
+Das Script meldet sich nur ein einziges Mal, wenn es bereit ist. Wechselt man die Seite und kommt zurück, würde man vergeblich darauf warten. `ladeSpotify()` merkt sich das Ergebnis deshalb in einer Variable ausserhalb der Komponente.
+
+### Die Platte
+
+Sie ist ein SVG aus ein paar Kreisen. Auf dem Desktop und dem Handy bleibt sie so gleich scharf. Die Drehung ist eine CSS-Animation. Bei Pause wird sie mit `animation-play-state` angehalten und nicht entfernt, sonst würde die Platte zurück an den Anfang springen. Ist „Bewegung reduzieren“ eingestellt, dreht sie sich nicht.
+
+Quellen: [iFrame API](https://developer.spotify.com/documentation/embeds/tutorials/using-the-iframe-api), [Methoden und Ereignisse](https://developer.spotify.com/documentation/embeds/references/iframe-api), [Regeln für Entwickler](https://developer.spotify.com/policy), [Nutzungsbedingungen](https://developer.spotify.com/terms), [DOM mit Refs](https://react.dev/learn/manipulating-the-dom-with-refs), [animation-play-state](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-play-state), [Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise)

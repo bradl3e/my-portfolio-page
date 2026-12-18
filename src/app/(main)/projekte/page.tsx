@@ -11,7 +11,7 @@ export default function ProjektePage() {
       <h1 className="mb-8 text-display">Projekte</h1>
       <ProjektListe anzahl={projekte.length}>
         {projekte.map((projekt) => (
-          // Die id ist das Ziel von „Zurück zu Alben“, so kommt man wieder bei derselben Karte an
+          // Die id ist das Ziel von „Zurück zu den Projekten“, so kommt man wieder bei derselben Karte an
           <li
             key={projekt.slug}
             id={projekt.slug}

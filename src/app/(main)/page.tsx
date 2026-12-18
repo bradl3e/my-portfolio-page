@@ -8,9 +8,8 @@ export default function HomePage() {
         <h1 className="text-hero motion-safe:animate-erscheinen">
           Hallo, ich bin <span className="text-highlight">Brad</span>
         </h1>
-        <p className="mx-auto max-w-[720px] text-lead text-balance text-secondary italic desktop:max-w-none motion-safe:animate-erscheinen motion-safe:[animation-delay:150ms]">
-          Ich bin Student an der Berner Fachhochschule und bin gerade an meinem
-          Bachelor in Wirtschaftsinformatik dran
+        <p className="mx-auto max-w-[720px] text-lead text-balance motion-safe:animate-erscheinen motion-safe:[animation-delay:150ms]">
+          Ich studiere Wirtschaftsinformatik an der Berner Fachhochschule.
         </p>
       </div>
       {/* Ab Tablet füllt das Bild die restliche Höhe (grow basis-0) und wird kleiner, wenn sie knapp ist */}
