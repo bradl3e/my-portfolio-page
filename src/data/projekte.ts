@@ -85,7 +85,7 @@ export const projekte: Projekt[] = [
     ],
     tech: ["Python", "FastAPI", "MarkItDown", "React", "Vite"],
     kompetenzen: [
-      { bereich: "Konzept", text: "Der Dateiname bestimmt, in welchem Modulordner die Datei landet." },
+      { bereich: "Konzept", text: "Der Dateiname bestimmt, in welchem Ordner die Datei landet." },
       { bereich: "Umsetzung", text: "Backend mit FastAPI, Oberfläche mit React." },
       { bereich: "Kommunikation", text: "Installation und Gelerntes dokumentiert." },
     ],
@@ -113,7 +113,7 @@ export const projekte: Projekt[] = [
     rahmen: "Eigenes Projekt, in Planung",
     cover: coverSportManagement,
     beschreibung: [
-      "Eine App für Amateur-Fussballteams: Trainings und Spiele planen, Zu- und Absagen sammeln und die Mannschaftskasse führen.",
+      "Eine App für Amateur-Fussballteams: Trainings und Spiele planen, Daten sammeln und damit Statistiken erstellen sowie die Mannschaftskasse führen.",
       "Das Projekt steht am Anfang. Zuerst kommen Gespräche mit Trainern, danach der erste Code.",
     ],
     tech: ["noch offen"],

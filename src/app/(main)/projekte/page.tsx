@@ -15,7 +15,7 @@ export default function ProjektePage() {
           <li
             key={projekt.slug}
             id={projekt.slug}
-            className="snap-start transition-opacity group-has-[a:hover]/liste:not-hover:opacity-45"
+            className="snap-start transition-opacity pointer-fine:group-has-[a:hover]/liste:not-hover:opacity-45"
           >
             <ProjektKarte projekt={projekt} />
           </li>
