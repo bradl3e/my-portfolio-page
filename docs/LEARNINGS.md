@@ -22,6 +22,7 @@ Hier halte ich fest, was ich beim Bau meiner Portfolio-Seite über Next.js, Reac
 18. [Echte Inhalte](#18-echte-inhalte)
 19. [Lesbarkeit](#19-lesbarkeit)
 20. [Daten von GitHub](#20-daten-von-github)
+21. [Der Plattenspieler](#21-der-plattenspieler)
 
 ## 1. Server und Client Components
 
@@ -628,3 +629,31 @@ Die Balken wachsen, sobald man zu ihnen scrollt. Das macht `whileInView` von Mot
 „Über mich“ ist jetzt länger als das Fenster, und die Navigation wäre erst ganz unten erschienen. Mit `sticky` bleibt sie am unteren Rand stehen. Eine dunkle Fläche dahinter sorgt dafür, dass zwischen den Buttons kein Text durchscheint.
 
 Quellen: [Daten laden](https://nextjs.org/docs/app/getting-started/fetching-data), [fetch in Next.js](https://nextjs.org/docs/app/api-reference/functions/fetch), [Umgebungsvariablen](https://nextjs.org/docs/app/guides/environment-variables), [Repositories auflisten](https://docs.github.com/en/rest/repos/repos), [Pagination](https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api), [Rechte für Tokens](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens), [Secrets in Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets), [Promise.all](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all), [D3 mit React](https://d3js.org/getting-started), [rollups](https://d3js.org/d3-array/group), [scaleLinear](https://d3js.org/d3-scale/linear), [scaleBand](https://d3js.org/d3-scale/band), [Motion in Server Components](https://motion.dev/docs/react-installation), [whileInView](https://motion.dev/docs/react-scroll-animations)
+
+## 21. Der Plattenspieler
+
+Auf „Über mich“ kann man hören, was bei mir beim Arbeiten läuft. Daneben liegt eine Schallplatte, die sich nur dreht, wenn wirklich Musik spielt.
+
+### Warum der Player von Spotify
+
+Zuerst wollte ich meine meistgehörten Künstler als Diagramm zeigen. Spotify liefert aber keine Abspielzahlen, und die Regeln für Entwickler verbieten eigene Auswertungen. Auch dauerhaft speichern darf man die Daten nicht, und genau das würde mein Build tun. Der eingebettete Player ist dagegen für fremde Websites gedacht und braucht kein Token.
+
+Spotify bietet ihn auch als einfaches `<iframe>` an. Dann wüsste meine Seite aber nicht, ob gerade Musik läuft. Die iFrame API meldet das mit dem Ereignis `playback_update`. Daraus wird der State `spielt`, und der steuert die Platte.
+
+### Erst nach einem Klick
+
+Beim Laden des Players erfährt Spotify zum Beispiel die IP-Adresse. Das soll nicht einfach beim Öffnen der Seite passieren. Darum wird das Script erst geladen, wenn man auf „Player laden“ klickt. Der Platz ist vorher schon gleich gross, so verschiebt sich beim Laden nichts.
+
+Wird Spotify blockiert, zum Beispiel von einem Werbeblocker, erscheint stattdessen ein Link zur Playlist.
+
+### Fremder Code neben React
+
+Spotify ersetzt ein Element der Seite durch sein eigenes. Wäre es ein Element von React, würde React später etwas suchen, das es nicht mehr gibt. Darum erstelle ich es mit `document.createElement()` selbst. React kennt nur den Kasten darum herum, auf den `useRef` zeigt.
+
+Das Script meldet sich nur ein einziges Mal, wenn es bereit ist. Wechselt man die Seite und kommt zurück, würde man vergeblich darauf warten. `ladeSpotify()` merkt sich das Ergebnis deshalb in einer Variable ausserhalb der Komponente.
+
+### Die Platte
+
+Sie ist ein SVG aus ein paar Kreisen. Auf dem Desktop und dem Handy bleibt sie so gleich scharf. Die Drehung ist eine CSS-Animation. Bei Pause wird sie mit `animation-play-state` angehalten und nicht entfernt, sonst würde die Platte zurück an den Anfang springen. Ist „Bewegung reduzieren“ eingestellt, dreht sie sich nicht.
+
+Quellen: [iFrame API](https://developer.spotify.com/documentation/embeds/tutorials/using-the-iframe-api), [Methoden und Ereignisse](https://developer.spotify.com/documentation/embeds/references/iframe-api), [Regeln für Entwickler](https://developer.spotify.com/policy), [Nutzungsbedingungen](https://developer.spotify.com/terms), [DOM mit Refs](https://react.dev/learn/manipulating-the-dom-with-refs), [animation-play-state](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-play-state), [Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise)

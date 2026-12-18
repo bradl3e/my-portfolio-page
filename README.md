@@ -10,6 +10,7 @@ Meine persönliche Website mit Projekten und Lebenslauf, entstanden als Einzelar
 - Tailwind CSS
 - Motion und View Transitions für die Animationen
 - GitHub API und D3.js für das Diagramm der Programmiersprachen
+- Spotify iFrame API für den Plattenspieler
 - GitHub Actions für Prüfung und Veröffentlichung auf GitHub Pages
 
 ## Lokal starten
@@ -29,7 +30,7 @@ Das Diagramm auf „Über mich“ braucht ein GitHub-Token, das nur Metadaten le
 |---|---|
 | `src/app/` | Seiten und Layouts |
 | `src/components/` | Bausteine |
-| `src/lib/` | Abfrage der GitHub API |
+| `src/lib/` | Anbindung von GitHub und Spotify |
 | `src/data/` | Texte zu Projekten, Lebenslauf und Kontakt |
 | `docs/LEARNINGS.md` | Entscheidungen, Begründungen und Quellen |
 

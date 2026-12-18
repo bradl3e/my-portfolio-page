@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import foto from "@/assets/brad.jpeg";
+import Plattenspieler from "@/components/Plattenspieler";
 import SprachenDiagramm from "@/components/SprachenDiagramm";
 import { kanaele } from "@/data/kontakt";
 import { ladeProgrammiersprachen } from "@/lib/github";
@@ -72,6 +73,8 @@ export default async function UeberMichPage() {
           <SprachenDiagramm {...programmiersprachen} />
         </section>
       )}
+
+      <Plattenspieler />
     </div>
   );
 }
