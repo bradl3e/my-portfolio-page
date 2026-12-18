@@ -1,73 +1,91 @@
 # Portfolio von Brad
 
-Meine persönliche Website mit Projekten und Lebenslauf, entstanden als Einzelarbeit im Modul EWEB an der Berner Fachhochschule.
+Meine persönliche Website mit Projekten, Lebenslauf und ein paar Dingen über mich.
 
-**Live:** https://bradl3e.github.io/my-portfolio-page/
+#### **[Website ansehen](https://bradl3e.github.io/my-portfolio-page/)** 
+
+#### **[Roadmap](docs/ROADMAP.md)** 
+
+#### **[Learnings](docs/LEARNINGS.md)**
+
+## Hintergrund
+
+Das Portfolio soll zeigen, woran ich arbeite und was ich kann, vor allem für zukünftige Bewerbungen.
+
+Entstanden ist es an der Berner Fachhochschule in zwei Modulen gleichzeitig: in **EWEB** und im BFH-diagonal-Modul **WEB DESIGN**. In beiden war ein eigenes Portfolio als Projekt vorgesehen, darum habe ich sie kombiniert. Das Design stammt aus Figma, gebaut habe ich die Seite mit Next.js.
+
+Der aktuelle Stand ist nicht der endgültige. Nach der Bewertung in beiden Modulen baue ich weiter daran, da sich die berufliche Situation jederzeit ändern könnte.
+
+## Was es zu sehen gibt
+
+| Seite | Inhalt |
+|---|---|
+| **Home** | Kurze Vorstellung |
+| **Projekte** | Sechs Projekte, jedes mit eigener Detailseite |
+| **Lebenslauf** | Zeitstrahl mit fünf Stationen, auf dem Handy als Liste |
+| **Über mich** | Text und Kontakt, ein Diagramm meiner Programmiersprachen und ein Plattenspieler mit meiner Spotify-Playlist |
+
+Die Seite passt sich an Handy, Tablet und Desktop an. Wer im Betriebssystem „Bewegung reduzieren“ eingestellt hat, sieht sie ohne grosse Animationen.
 
 ## Technik
 
-- Next.js (App Router, statischer Export), React und TypeScript
-- Tailwind CSS
-- Motion und View Transitions für die Animationen
-- GitHub API und D3.js für das Diagramm der Programmiersprachen
-- Spotify iFrame API für den Plattenspieler
-- GitHub Actions für Prüfung und Veröffentlichung auf GitHub Pages
+| Bereich | Verwendet |
+|---|---|
+| Grundlage | Next.js (App Router, statischer Export), React, TypeScript |
+| Gestaltung | Tailwind CSS |
+| Animationen | Motion, View Transitions |
+| Daten | GitHub API und D3.js für das Diagramm, Spotify iFrame API für den Plattenspieler |
+| Veröffentlichung | GitHub Actions und GitHub Pages |
+
+Was ich dabei erlernt habe, steht in den [Learnings](docs/LEARNINGS.md).
+
+## Aufbau
+
+```text
+src/
+├── app/          Seiten und Layouts
+├── components/   Bausteine, die mehrere Seiten verwenden können
+├── lib/          Anbindung von GitHub und Spotify
+├── data/         Texte zu Projekten, Lebenslauf und Kontakt
+└── assets/       Bilder
+docs/             Roadmap und Learnings
+.github/          Prüfung und Veröffentlichung
+```
 
 ## Lokal starten
 
+Gebraucht wird Node.js 26.
+
 ```bash
+git clone https://github.com/bradl3e/my-portfolio-page.git
+cd my-portfolio-page
 npm ci
 npm run dev
 ```
 
-Danach ist die Seite unter http://localhost:3000 erreichbar.
+Danach läuft die Seite unter http://localhost:3000.
 
-Das Diagramm auf „Über mich“ braucht ein GitHub-Token, das nur Metadaten lesen darf (Fine-grained Token, „Metadata: Read-only“). Lokal steht es in der Datei `.env.local` als `PORTFOLIO_TOKEN=…`, auf GitHub als Repository secret mit demselben Namen. Ohne Token wird der Abschnitt weggelassen, der Rest funktioniert trotzdem.
+### Token für das Diagramm (optional)
 
-## Aufbau
+Das Diagramm auf „Über mich“ liest die Programmiersprachen aus meinen GitHub-Projekten. Dafür braucht es ein Fine-grained Token mit der Berechtigung „Metadata: Read-only“.
 
-| Ordner | Inhalt |
-|---|---|
-| `src/app/` | Seiten und Layouts |
-| `src/components/` | Bausteine |
-| `src/lib/` | Anbindung von GitHub und Spotify |
-| `src/data/` | Texte zu Projekten, Lebenslauf und Kontakt |
-| `docs/LEARNINGS.md` | Entscheidungen, Begründungen und Quellen |
+- **Lokal** steht es in der Datei `.env.local`:
+  ```text
+  PORTFOLIO_TOKEN=…
+  ```
+- **Auf GitHub** liegt es als Repository secret mit demselben Namen.
+
+Ohne Token fehlt nur dieser Abschnitt, der Rest funktioniert.
+
+## Veröffentlichung
+
+Jeder Pull Request wird automatisch geprüft: Lint, Build, bekannte Sicherheitslücken und versehentlich eingecheckte Passwörter. Landet die Änderung auf `main`, baut GitHub Actions die Seite und veröffentlicht sie auf GitHub Pages.
+
+## Dokumentation
+
+- **[Roadmap](docs/ROADMAP.md):** der Weg von der ersten Skizze bis zur fertigen Seite und was noch kommt
+- **[Learnings](docs/LEARNINGS.md):** Entscheidungen, Fehler und Begründungen mit Quellen
 
 ## Einsatz von KI
 
-Idee, Design in Figma, Inhalte und Entscheidungen sind von mir. Den Code hat zum grössten Teil Claude Code nach meinem Prototyp und meinen Vorgaben geschrieben, in Phasen, die ich einzeln geprüft und übernommen habe. Auch die Learnings und Texte sind mit Hilfe von KI entstanden. Die Projektbilder sind mit Gemini erzeugt.
-
-# Researches, Libs and Doks
-
-### Navigation
-https://nextjs.org/docs/app/getting-started/linking-and-navigating
-
-Dynamic Rendering better than Prerendering when using Motion??
-
-Use Prefetching for the cat animation: Static Route
-
-transition {{}}, horizontal scrolling for the lebenslauf page,  every motion.div needs a state var, variants{{}}
-
-routing -> project structure festlegen = components inside src but outside app, so app will be used as only routing through the pages.
-
-In next js, is a page equal to make a folder for it ? each folder has its routing page + css file, root css is still needed though -> background and btns bg and so on. deprecated because of new routing methods, 
-
-nested routes makes for the portfolio sense, but in Lebenslauf probably dynamic routes needed, both useable??
-
-use link component to not load everytime the page anew.
-
-
-
-
-### Motion
-
-https://www.youtube.com/playlist?list=PLA4qBVt61k3Phpwt7uqaptIg9NYZ5aNu_
-
-https://www.youtube.com/playlist?list=PL4cUxeGkcC9iHDnQfTHEVVceOEBsOf07i
-
-
-### Figma part:
-https://www.figma.com/proto/RLN09HZka8GlFOG8vfRCzp/Brad-s-Portfolio?node-id=31-2&p=f&m=draw&scaling=min-zoom&content-scaling=fixed&starting-point-node-id=31%3A2&show-proto-sidebar=1&page-id=1%3A4&t=R5TFwvodCENEdsRY-1
-
-
+Idee, Design in Figma, Inhalte und Entscheidungen sind von mir. Den Code hat zum grössten Teil Claude Code nach meinem Prototyp und meinen Vorgaben geschrieben, in Phasen, die ich einzeln geprüft und übernommen habe. Auch die Dokumentation und die Texte sind mit Hilfe von KI entstanden. Die Projektbilder sind mit Gemini erzeugt.
