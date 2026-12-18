@@ -8,6 +8,8 @@ const nextConfig = {
   trailingSlash: true,
   // Ohne Server kann Next.js keine Bilder zur Laufzeit optimieren
   images: { unoptimized: true },
+  // Kein Next.js-Logo am Rand während der Entwicklung
+  devIndicators: false,
 };
 
 export default nextConfig;

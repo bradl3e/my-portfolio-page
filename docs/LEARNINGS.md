@@ -19,6 +19,7 @@ Hier halte ich fest, was ich beim Bau meiner Portfolio-Seite über Next.js, Reac
 15. [Das Cover wächst zur Detailseite](#15-das-cover-wächst-zur-detailseite)
 16. [Überblenden und Einblenden](#16-überblenden-und-einblenden)
 17. [Deployment mit GitHub Actions](#17-deployment-mit-github-actions)
+18. [Echte Inhalte](#18-echte-inhalte)
 
 ## 1. Server und Client Components
 
@@ -202,11 +203,11 @@ Quellen: [Metadata](https://nextjs.org/docs/app/getting-started/metadata-and-og-
 
 ## 9. Eine Vorlage für alle Projekte
 
-Die vier Projektseiten sehen gleich aus, nur der Inhalt ist anders. Es wäre unpraktisch, dafür vier Dateien zu pflegen. Deshalb gibt es nur eine: `app/projekte/[slug]/page.tsx`. Die eckigen Klammern stehen für einen Platzhalter in der URL. Bei `/projekte/projekt-01` ist `slug` also `projekt-01`.
+Die sechs Projektseiten sehen gleich aus, nur der Inhalt ist anders. Es wäre unpraktisch, dafür sechs Dateien zu pflegen. Deshalb gibt es nur eine: `app/projekte/[slug]/page.tsx`. Die eckigen Klammern stehen für einen Platzhalter in der URL. Bei `/projekte/georag` ist `slug` also `georag`.
 
-Die Inhalte liegen getrennt davon in `src/data/projekte.ts`. Will ich einen Text ändern oder ein Projekt hinzufügen, mache ich das nur dort. Die Karten auf der Übersicht und die Detailseiten passen sich an. Der Typ `Projekt` sorgt dafür, dass ich kein Feld vergesse. Nur `cover?` hat ein Fragezeichen und darf fehlen.
+Die Inhalte liegen getrennt davon in `src/data/projekte.ts`. Will ich einen Text ändern oder ein Projekt hinzufügen, mache ich das nur dort. Die Karten auf der Übersicht und die Detailseiten passen sich an. Der Typ `Projekt` sorgt dafür, dass ich kein Feld vergesse. Nur `cover?` und `link?` haben ein Fragezeichen und dürfen fehlen, weil nicht jedes Projekt ein Bild oder ein öffentliches Repository hat.
 
-Für vier Projekte braucht es keine Datenbank, und auf GitHub Pages liefe auch keine. Eine JSON-Datei ginge, aber in einer `.ts`-Datei prüft TypeScript die Inhalte, und die Bilder lassen sich direkt importieren. Solange die echten Texte fehlen, stehen die gemeinsamen Werte einmal in `platzhalter`. Mit `...platzhalter` werden sie in jedes Projekt kopiert.
+Für sechs Projekte braucht es keine Datenbank, und auf GitHub Pages liefe auch keine. Eine JSON-Datei ginge, aber in einer `.ts`-Datei prüft TypeScript die Inhalte, und die Bilder lassen sich direkt importieren.
 
 In der Seite wird zuerst der Platzhalter aus der URL gelesen und dann das passende Projekt gesucht:
 
@@ -224,7 +225,7 @@ Der Titel im Browser-Tab hängt hier vom Projekt ab. Ein festes `metadata` reich
 
 Übrigens liegt die Übersicht in `app/(main)/projekte/`, die Detailseiten aber in `app/projekte/`. In der URL sieht man davon nichts. Der Grund ist wieder die Navigation, die es nur auf der Übersicht gibt.
 
-Quellen: [Dynamic Routes](https://nextjs.org/docs/app/api-reference/file-conventions/dynamic-routes), [generateStaticParams](https://nextjs.org/docs/app/api-reference/functions/generate-static-params), [notFound](https://nextjs.org/docs/app/api-reference/functions/not-found), [PageProps](https://nextjs.org/docs/app/api-reference/file-conventions/page#page-props-helper), [Spread-Syntax](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Spread_syntax), [generateMetadata](https://nextjs.org/docs/app/api-reference/functions/generate-metadata)
+Quellen: [Dynamic Routes](https://nextjs.org/docs/app/api-reference/file-conventions/dynamic-routes), [generateStaticParams](https://nextjs.org/docs/app/api-reference/functions/generate-static-params), [notFound](https://nextjs.org/docs/app/api-reference/functions/not-found), [PageProps](https://nextjs.org/docs/app/api-reference/file-conventions/page#page-props-helper), [generateMetadata](https://nextjs.org/docs/app/api-reference/functions/generate-metadata)
 
 ## 10. HTML, das auch ohne Design Sinn ergibt
 
@@ -236,7 +237,7 @@ Man könnte fast alles mit `<div>` bauen und würde im Browser keinen Unterschie
 
 Auch beim `alt`-Text kommt es auf den Inhalt an. Die Szene auf der Startseite hat eine Beschreibung, weil sie etwas über mich zeigt. Die Projekt-Cover haben `alt=""`. Der Titel steht schon direkt daneben, und ein Screenreader würde ihn sonst doppelt vorlesen. Weglassen darf man `alt` trotzdem nicht: Leer heisst „nur Dekoration“.
 
-In der Navigation sieht man die aktive Seite an der hellen Füllung. Damit das auch ohne Farbe klar ist, hat der Link zusätzlich `aria-current="page"`. Aktiv ist ein Button, sobald man im selben Bereich ist. `/projekte/projekt-01` gehört zum Beispiel zu „Projekte“. Dafür wird nur der erste Teil der URL verglichen.
+In der Navigation sieht man die aktive Seite an der hellen Füllung. Damit das auch ohne Farbe klar ist, hat der Link zusätzlich `aria-current="page"`. Aktiv ist ein Button, sobald man im selben Bereich ist. `/projekte/georag` gehört zum Beispiel zu „Projekte“. Dafür wird nur der erste Teil der URL verglichen.
 
 Quellen: [`<dl>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dl), [`<nav>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/nav), [`alt` bei Image](https://nextjs.org/docs/app/api-reference/components/image#alt), [aria-current](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current)
 
@@ -277,7 +278,7 @@ Quellen: [Dynamic Routes](https://nextjs.org/docs/app/api-reference/file-convent
 
 Im Figma-Prototyp gab es eine reine Kontaktseite mit vier grossen Kacheln. Das war viel Platz für vier Links, und über mich stand fast nichts. Deshalb habe ich daraus „Über mich“ gemacht: oben ein Bild und ein Text, unten die Kontakte in klein.
 
-Überlegt habe ich mir auch, die Seite scrollbar zu machen. Home und Projekte füllen aber genau das Fenster, und so ist es hier auch. Ausserdem sieht man die Kontakte dann sofort. Damit das bei verschiedenen Fenstern aufgeht, hat das Bild keine feste Grösse: Es ist einen Drittel so breit wie der Inhalt, aber höchstens so gross wie 40 % der Fensterhöhe (`max-w-[40dvh]`). Der Titel steht neben dem Bild und nicht darüber, das spart Platz.
+Überlegt habe ich mir auch, die Seite scrollbar zu machen. Home und Projekte füllen aber genau das Fenster, und so ist es hier auch. Ausserdem sieht man die Kontakte dann sofort. Damit das bei verschiedenen Fenstern aufgeht, hat das Bild keine feste Grösse: Es ist einen Drittel so breit wie der Inhalt, aber höchstens so gross wie 40 % der Fensterhöhe (`max-w-[40dvh]`). Der Titel steht neben dem Bild und nicht darüber, das spart Platz. Als der echte Text länger wurde, habe ich die Kontaktkacheln von 96 auf 56 px Höhe verkleinert. Name und Adresse stehen jetzt nebeneinander statt untereinander.
 
 Die Adresse ist `/ueber-mich` mit „ue“. Umlaute gehen in einer URL zwar, werden beim Kopieren aber oft zu Zeichen wie `%C3%BC`.
 
@@ -523,3 +524,35 @@ Fest eintragen wollte ich ihn nicht, sonst müsste ich auch lokal immer `localho
 `trailingSlash: true` ändert, wie die Dateien heissen. Vorher gab es die Datei `projekte.html` und daneben den Ordner `projekte/` mit den Detailseiten. Ob ein Server bei `/projekte` die Datei oder den Ordner nimmt, ist nicht überall gleich. Jetzt gibt es nur noch den Ordner mit einer `index.html`, und das versteht jeder Webserver.
 
 Quellen: [Quelle für GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), [Eigene Workflows für Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages), [Workflow-Syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax), [Runner von GitHub](https://docs.github.com/en/actions/reference/runners/github-hosted-runners), [Vorlage von Next.js](https://github.com/nextjs/deploy-github-pages), [basePath](https://nextjs.org/docs/app/api-reference/config/next-config-js/basePath), [trailingSlash](https://nextjs.org/docs/app/api-reference/config/next-config-js/trailingSlash), [npm ci](https://docs.npmjs.com/cli/commands/npm-ci), [npm audit](https://docs.npmjs.com/cli/commands/npm-audit), [Node.js-Versionen](https://nodejs.org/en/about/previous-releases), [gitleaks](https://github.com/gitleaks/gitleaks-action), [forbid-dom-props](https://github.com/jsx-eslint/eslint-plugin-react/blob/master/docs/rules/forbid-dom-props.md)
+
+## 18. Echte Inhalte
+
+### Sechs Projekte statt vier
+
+Geplant waren vier Projekte nebeneinander, jetzt sind es sechs. Kleinere Karten hätte man kaum noch erkannt, und mit einer zweiten Reihe hätte die Seite nicht mehr ins Fenster gepasst. Darum scrollt man die Liste seitlich. Zwei Punkte über der Navigation zeigen, dass es weitergeht und wo man gerade ist. Man kann sie auch anklicken, denn mit einer normalen Maus ist seitliches Scrollen mühsam.
+
+Das Scrollen macht der Browser selbst. Mit `grid-flow-col` legt das Grid neue Karten nach rechts statt nach unten, und `snap-x` lässt die Liste immer an einer Karte einrasten. JavaScript braucht es nur für die Punkte: `onScroll` rechnet aus, auf welcher Seite man ist, und `useState` merkt es sich. `useRef` gibt Zugriff auf die Liste, damit ein Klick sie mit `scrollTo` verschieben kann.
+
+Es gäbe dafür auch eine reine CSS-Lösung (`::scroll-marker`). Die können aber noch nicht alle Browser.
+
+`ProjektListe` ist eine eigene Komponente, weil nur sie `"use client"` braucht. Die Karten bekommt sie als `children`, sie bleiben also Server Components.
+
+Seitlich gescrollt wird nur im Querformat. Auf dem Handy und auf dem Tablet im Hochformat stehen die Projekte untereinander, weil man dort sowieso nach unten wischt.
+
+### Zurück zur richtigen Karte
+
+Öffnet man Projekt 5 und geht zurück, wäre die Liste wieder ganz am Anfang. Darum hat jede Karte eine `id`, und der Zurück-Button führt zum Beispiel zu `/projekte#buba-workflow`. Der Browser scrollt dann von selbst zu dieser Karte. So findet auch das Cover wieder an seinen Platz.
+
+### Private Repositories
+
+Ein Link auf ein privates Repository zeigt allen anderen eine 404-Seite. Darum fehlt `link` bei diesen Projekten, und der Button ist deaktiviert und sagt, warum. Das ging ohne neuen Code, weil `Button` ohne `href` schon vom Stepper her deaktiviert ist.
+
+### Was nicht auf die Seite gehört
+
+Im Lebenslauf für Bewerbungen stehen Telefonnummer, Geburtsdatum und eine Referenz mit Namen. Auf einer öffentlichen Website haben sie nichts verloren, vor allem die Daten anderer Leute nicht. Auch mein Foto musste ich vorbereiten: Es kam im Format HEIC vom iPhone, das die meisten Browser nicht anzeigen. Jetzt ist es ein JPEG mit 900 × 900 px. Dabei habe ich auch die versteckten Angaben entfernt, denn Handyfotos können den Aufnahmeort enthalten.
+
+### Das Next.js-Logo
+
+Das kleine Bild im Browser-Tab war noch das von Next.js. Liegt eine Datei `icon.svg` direkt in `app/`, verwendet Next.js automatisch diese. Ich habe den orangen Kreis aus dem Zeitstrahl genommen. Als SVG bleibt er in jeder Grösse scharf. Das Logo am Rand erscheint nur beim Entwickeln, `devIndicators: false` schaltet es ab.
+
+Quellen: [scrollTo](https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo), [grid-auto-flow](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/grid-auto-flow), [Scroll Snap](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll_snap), [scrollbar-width](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scrollbar-width), [useRef](https://react.dev/reference/react/useRef), [id](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/id), [Server Components als children](https://nextjs.org/docs/app/getting-started/server-and-client-components), [Bildformate](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types), [App Icons](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/app-icons), [devIndicators](https://nextjs.org/docs/app/api-reference/config/next-config-js/devIndicators)

@@ -1,35 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Portfolio von Brad
 
-## Getting Started
+Meine persönliche Website mit Projekten und Lebenslauf, entstanden als Einzelarbeit im Modul EWEB an der Berner Fachhochschule.
 
-First, run the development server:
+**Live:** https://bradl3e.github.io/my-portfolio-page/
+
+## Technik
+
+- Next.js (App Router, statischer Export), React und TypeScript
+- Tailwind CSS
+- Motion und View Transitions für die Animationen
+- GitHub Actions für Prüfung und Veröffentlichung auf GitHub Pages
+
+## Lokal starten
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Danach ist die Seite unter http://localhost:3000 erreichbar.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Aufbau
 
-## Learn More
+| Ordner | Inhalt |
+|---|---|
+| `src/app/` | Seiten und Layouts |
+| `src/components/` | Bausteine |
+| `src/data/` | Texte zu Projekten, Lebenslauf und Kontakt |
+| `docs/LEARNINGS.md` | Entscheidungen, Begründungen und Quellen |
 
-To learn more about Next.js, take a look at the following resources:
+## Einsatz von KI
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deployed on GitHub Pages
-...
-
+Idee, Design in Figma, Inhalte und Entscheidungen sind von mir. Den Code hat zum grössten Teil Claude Code nach meinem Prototyp und meinen Vorgaben geschrieben, in Phasen, die ich einzeln geprüft und übernommen habe. Auch die Learnings und Texte sind mit Hilfe von KI entstanden.
 
 # Researches, Libs and Doks
 

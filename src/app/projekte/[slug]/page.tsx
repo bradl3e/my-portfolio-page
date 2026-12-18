@@ -28,7 +28,10 @@ export default async function ProjektPage({ params }: PageProps<"/projekte/[slug
       </div>
 
       <div className="flex w-full flex-col gap-6 landscape:flex-1 desktop:max-w-[560px]">
-        <h1 className="text-display hyphens-auto">{projekt.titel}</h1>
+        <div className="space-y-2">
+          <p className="text-label tracking-normal text-accent">{projekt.rahmen}</p>
+          <h1 className="text-display hyphens-auto">{projekt.titel}</h1>
+        </div>
 
         <div className="mb-8 space-y-8 text-lead text-secondary italic">
           {projekt.beschreibung.map((absatz) => (
@@ -39,9 +42,9 @@ export default async function ProjektPage({ params }: PageProps<"/projekte/[slug
         <p className="text-label tracking-normal">{`<Tech: ${projekt.tech.join(", ")}>`}</p>
 
         <div className="flex flex-col gap-3 tablet:flex-row tablet:gap-2">
-          <Button href="/projekte">Zurück zu Alben</Button>
+          <Button href={`/projekte#${projekt.slug}`}>Zurück zu Alben</Button>
           <Button href={projekt.link} variant="filled">
-            Live-Projekt öffnen
+            {projekt.link ? "Auf GitHub ansehen" : "Repository ist privat"}
           </Button>
         </div>
 
