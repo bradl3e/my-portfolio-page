@@ -27,7 +27,7 @@ export default function Navigation() {
             key={href}
             href={href}
             variant={isCurrent ? "filled" : "outline"}
-            isCurrent={isCurrent}
+            current={isCurrent ? "page" : undefined}
           >
             {label}
           </Button>

@@ -27,10 +27,13 @@ export default async function ProjektPage({ params }: PageProps<"/projekte/[slug
         <ProjektCover cover={projekt.cover} nummer={projekt.nummer} />
       </div>
 
-      <div className="flex w-full flex-col gap-6 landscape:flex-1 desktop:max-w-[560px]">
-        <h1 className="text-display hyphens-auto">{projekt.titel}</h1>
+      <div className="textflaeche flex w-full flex-col gap-6 landscape:flex-1 desktop:max-w-[640px]">
+        <div className="space-y-2">
+          <p className="text-label tracking-normal text-accent">{projekt.rahmen}</p>
+          <h1 className="text-display hyphens-auto">{projekt.titel}</h1>
+        </div>
 
-        <div className="mb-8 space-y-8 text-lead text-secondary italic">
+        <div className="space-y-4">
           {projekt.beschreibung.map((absatz) => (
             <p key={absatz}>{absatz}</p>
           ))}
@@ -39,21 +42,21 @@ export default async function ProjektPage({ params }: PageProps<"/projekte/[slug
         <p className="text-label tracking-normal">{`<Tech: ${projekt.tech.join(", ")}>`}</p>
 
         <div className="flex flex-col gap-3 tablet:flex-row tablet:gap-2">
-          <Button href="/projekte">Zurück zu Alben</Button>
+          <Button href={`/projekte#${projekt.slug}`}>Zurück zu Alben</Button>
           <Button href={projekt.link} variant="filled">
-            Live-Projekt öffnen
+            {projekt.link ? "Auf GitHub ansehen" : "Repository ist privat"}
           </Button>
         </div>
 
         <section>
-          <h2 className="mb-4 text-xs font-medium tracking-wide text-accent uppercase">
+          <h2 className="mb-3 text-label font-medium text-accent uppercase">
             Kompetenzbereiche
           </h2>
           <dl>
             {projekt.kompetenzen.map(({ bereich, text }) => (
-              <div key={bereich} className="flex flex-col gap-1 border-t border-subtle py-3 tablet:flex-row tablet:gap-4 tablet:py-3.5">
-                <dt className="text-xs/5 font-medium tracking-wide uppercase tablet:w-[150px]">{bereich}</dt>
-                <dd className="flex-1 text-small text-secondary">{text}</dd>
+              <div key={bereich} className="flex flex-col gap-1 border-t border-subtle py-3 tablet:flex-row tablet:gap-4">
+                <dt className="text-label font-medium uppercase tablet:w-[150px]">{bereich}</dt>
+                <dd className="flex-1 text-small">{text}</dd>
               </div>
             ))}
           </dl>

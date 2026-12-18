@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import foto from "@/assets/brad.jpeg";
 import { kanaele } from "@/data/kontakt";
 
 export const metadata: Metadata = { title: "Über mich" };
@@ -6,17 +8,31 @@ export const metadata: Metadata = { title: "Über mich" };
 export default function UeberMichPage() {
   return (
     <div className="flex w-full max-w-[1200px] flex-col gap-8 tablet:gap-6">
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8 desktop:gap-16">
-        {/* TODO: durch echtes Foto ersetzen (Image mit alt-Text) */}
-        <div className="flex aspect-square w-full shrink-0 items-center justify-center bg-raised text-secondary sm:w-1/3 tablet:max-w-[40dvh]">
-          [Foto von mir]
-        </div>
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8 desktop:gap-10">
+        <Image
+          src={foto}
+          alt="Porträt von Brad mit Brille, weissem Shirt und schwarzem Blazer"
+          loading="eager"
+          className="w-full shrink-0 sm:w-1/3 tablet:w-1/4"
+        />
 
-        <div className="space-y-4">
+        <div className="textflaeche space-y-4">
           <h1 className="text-display">Über mich</h1>
-          {/* TODO: durch echten Text ersetzen, zusammen etwa 60 bis 80 Wörter */}
-          <p>[Absatz 1: Wer ich bin und was mich interessiert]</p>
-          <p>[Absatz 2: Was ich neben dem Studium mache]</p>
+          <p>
+            Ich heisse Brad, bin 24 Jahre alt, wohne im Kanton Wallis und studiere zurzeit in Bern. Meine
+            Muttersprache ist Spanisch. Deutsch und Englisch beherrsche ich auch sehr gut, und ich kann ein
+            bisschen Französisch.
+          </p>
+          <p>
+            Ich finde es spannend, Neues zu lernen und zu entdecken. Dank meines Studiums ist mein
+            Interessenbereich breiter geworden: Neben Sport und Zahlen interessiere ich mich auch für
+            verschiedene Coding-Projekte. Auch das Bauen von ML- und KI-Anwendungen liegt mir, ebenso das
+            Management von Projekten.
+          </p>
+          <p>
+            Neben dem Studium mache ich sehr viel Sport. Ich spiele Fussball in einer Amateurmannschaft im
+            Oberwallis, nebenbei etwas Basketball, gehe gern wandern und oft ins Fitnessstudio.
+          </p>
         </div>
       </div>
 
@@ -29,9 +45,9 @@ export default function UeberMichPage() {
               <a
                 href={href}
                 target={href.startsWith("http") ? "_blank" : undefined}
-                className="group flex h-24 flex-col items-center justify-center gap-1 bg-raised transition-colors hover:bg-primary hover:text-canvas"
+                className="group flex h-14 items-center justify-between gap-3 bg-raised px-4 transition-colors hover:bg-primary hover:text-canvas"
               >
-                <span className="text-xl">{name}</span>
+                <span>{name}</span>
                 <span className="text-label tracking-normal text-secondary transition-colors group-hover:text-canvas">
                   {detail}
                 </span>

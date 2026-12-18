@@ -12,7 +12,7 @@ export default function StationenListe() {
             <div className="size-10 rounded-full border-10 border-accent bg-canvas" />
             <ListenLinie />
           </div>
-          <div className="flex-1 pt-2 pb-10 group-last:pb-0">
+          <div className="min-w-0 flex-1 pb-8 group-last:pb-0">
             <StationText station={station} />
           </div>
         </li>
