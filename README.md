@@ -88,4 +88,8 @@ Jeder Pull Request wird automatisch geprüft: Lint, Build, bekannte Sicherheitsl
 
 ## Einsatz von KI
 
-Idee, Design in Figma, Inhalte und Entscheidungen sind von mir. Den Code hat zum grössten Teil Claude Code nach meinem Prototyp und meinen Vorgaben geschrieben, in Phasen, die ich einzeln geprüft und übernommen habe. Auch die Dokumentation und die Texte sind mit Hilfe von KI entstanden. Die Projektbilder sind mit Gemini erzeugt.
+- Claude Code habe ich beim Programmieren eingesetzt. Es hat mir geholfen, erste von mir verfasste Codeblöcke zu verbessern und zu ergänzen sowie bei der Struktur und der Dokumentation unterstützt.
+
+- Gemini habe ich genutzt, um die Bilder auf der Homepage sowie die Cover-Bilder der Projektseite zu erstellen.
+
+- Inhalte und Entscheidungen stammen von mir.
