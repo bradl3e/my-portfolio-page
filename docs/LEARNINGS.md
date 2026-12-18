@@ -263,7 +263,9 @@ Im Design wechseln sich zwei Formen ab: Bei ungeraden Stationen steht der Text l
 
 Beim Testen liess sich plötzlich kein Button mehr anklicken, obwohl alles richtig aussah. Der unsichtbare Kasten um die Linien lag über der ganzen Seite und fing die Klicks ab. Darum haben Titel und Stepper `z-10` und liegen so über dem Kasten. Umgekehrt ginge es auch, dann könnte man aber den Text der Station nicht mehr markieren.
 
-Die Seite hat ab Tablet-Grösse eine Mindesthöhe, auf dem Desktop zum Beispiel `min-h-[768px]`. Sonst würde der Text bei kleinen Fenstern in den Stepper laufen. Dann scrollt man lieber ein wenig.
+Auf schmalen Tablets hat die Seite eine Mindesthöhe von 700 px. Der Text braucht dort mehr Zeilen und würde in niedrigen Fenstern sonst in den Stepper laufen. Dann scrollt man lieber ein wenig.
+
+Die Stationen haben die Adressen `/lebenslauf/1` bis `/lebenslauf/5`. Wer nur `/lebenslauf` eintippt, sah zuerst die 404-Seite. Darum gibt es dort eine kleine Seite, die mit `redirect()` zur ersten Station weiterleitet. Ein Server könnte das direkt beantworten, GitHub Pages liefert aber nur fertige Dateien aus. Die Weiterleitung passiert deshalb erst im Browser.
 
 ### Der Stepper
 
@@ -271,7 +273,7 @@ Die Schritte sind eine `<ol>`, weil hier die Reihenfolge zählt. Der aktuelle Sc
 
 Am Anfang gibt es kein „Zurück“ und am Ende kein „Weiter“. Die Buttons bleiben trotzdem sichtbar, damit der Stepper nicht springt. Ein Link kennt aber kein `disabled`, das gibt es nur bei Elementen wie `<button>`. Darum ist `href` beim `Button` jetzt freiwillig: Fehlt es, entsteht ein `<span>` mit `role="link"` und `aria-disabled="true"`. Man kann ihn nicht anklicken, und ein Screenreader erkennt ihn als deaktivierten Link.
 
-Quellen: [Dynamic Routes](https://nextjs.org/docs/app/api-reference/file-conventions/dynamic-routes), [Was beim Export nicht geht](https://nextjs.org/docs/app/guides/static-exports#unsupported-features), [Position](https://tailwindcss.com/docs/position), [z-index](https://tailwindcss.com/docs/z-index), [ARIA-Varianten](https://tailwindcss.com/docs/hover-focus-and-other-states#aria-states), [`<ol>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/ol), [aria-current](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current), [aria-disabled](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-disabled), [aria-hidden](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-hidden), [aria-label](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-label)
+Quellen: [redirect](https://nextjs.org/docs/app/api-reference/functions/redirect), [Dynamic Routes](https://nextjs.org/docs/app/api-reference/file-conventions/dynamic-routes), [Was beim Export nicht geht](https://nextjs.org/docs/app/guides/static-exports#unsupported-features), [Position](https://tailwindcss.com/docs/position), [z-index](https://tailwindcss.com/docs/z-index), [ARIA-Varianten](https://tailwindcss.com/docs/hover-focus-and-other-states#aria-states), [`<ol>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/ol), [aria-current](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-current), [aria-disabled](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-disabled), [aria-hidden](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-hidden), [aria-label](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-label)
 
 ## 12. Über mich und 404-Seite
 
@@ -322,7 +324,9 @@ Ein quer gehaltenes Handy ist 844 px breit, ein Tablet im Hochformat 768 px. Nac
 | ohne Zusatz | Handy hochkant | oben, hinter einem Menü-Button |
 | `phone-landscape:` | Handy quer | oben, direkt sichtbar |
 | `tablet:` | ab 768 px Breite und 600 px Höhe | unten |
-| `desktop:` | ab 1280 px Breite und 600 px Höhe | unten |
+| `desktop:` | ab 1280 px Breite und 768 px Höhe | unten |
+
+Zuerst galt auch `desktop` schon ab 600 px Höhe. Auf kleinen Laptops bleiben im Browser aber oft nur etwa 650 px übrig, und mit den grossen Desktop-Titeln musste man auf „Projekte“ und im Lebenslauf ein kleines Stück scrollen. Jetzt beginnt `desktop` erst ab 768 px Höhe. Niedrige Laptops bekommen die Tablet-Werte, also kleinere Titel und Abstände. Zusätzlich hängt die Breite der Projektliste von der Fensterhöhe ab (`170dvh`), damit die quadratischen Cover nicht zu hoch werden. So passt beides ohne Scrollen ins Fenster.
 
 Für Dinge, die nur vom Format abhängen, gibt es `portrait:` und `landscape:`. Auf der Projekt-Detailseite steht das Bild im Querformat neben dem Text, im Hochformat darüber.
 
@@ -354,7 +358,7 @@ Die Links selbst kommen aus derselben `Navigation` wie auf dem Desktop. Sie steh
 
 Auf dem Handy wäre der Zeitstrahl mit einer Station pro Seite mühsam. Deshalb zeigt `StationenListe` dort alle fünf Stationen untereinander, und der Stepper fällt weg. Der Text einer Station ist in beiden Fällen gleich, darum hat er eine eigene Komponente: `StationText`.
 
-Quellen: [position](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/position), [z-index und Stapelreihenfolge](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Positioned_layout/Stacking_context), [Responsive Design](https://tailwindcss.com/docs/responsive-design), [Eigene Varianten](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-variants), [Theme-Variablen](https://tailwindcss.com/docs/theme), [Media Queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using), [useState](https://react.dev/reference/react/useState), [Layouts](https://nextjs.org/docs/app/getting-started/layouts-and-pages), [aria-expanded](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-expanded)
+Quellen: [Media Query für die Höhe](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@media/height), [dvh](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/length), [position](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/position), [z-index und Stapelreihenfolge](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Positioned_layout/Stacking_context), [Responsive Design](https://tailwindcss.com/docs/responsive-design), [Eigene Varianten](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-variants), [Theme-Variablen](https://tailwindcss.com/docs/theme), [Media Queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using), [useState](https://react.dev/reference/react/useState), [Layouts](https://nextjs.org/docs/app/getting-started/layouts-and-pages), [aria-expanded](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-expanded)
 
 ## 14. Motion: der Linie folgen
 
@@ -419,7 +423,7 @@ Quellen: [Layouts](https://nextjs.org/docs/app/api-reference/file-conventions/la
 
 ## 15. Das Cover wächst zur Detailseite
 
-Klickt man auf eine Projektkarte, wandert das Cover an seinen Platz auf der Detailseite und wird dabei grösser. „Zurück zu Alben“ macht dasselbe rückwärts. So sieht man, dass es dasselbe Projekt ist und nicht einfach eine neue Seite.
+Klickt man auf eine Projektkarte, wandert das Cover an seinen Platz auf der Detailseite und wird dabei grösser. „Zurück zu den Projekten“ macht dasselbe rückwärts. So sieht man, dass es dasselbe Projekt ist und nicht einfach eine neue Seite.
 
 ### Warum nicht mit Motion
 
@@ -574,7 +578,7 @@ Die langen Texte bei den Projekten, im Lebenslauf und bei „Über mich“ waren
 
 **Die Grösse.** Im Figma-Design waren kleine Texte 13 und 14 px gross, einzelne sogar 12 px. Iosevka ist eine schmale Schrift und wirkt dadurch noch kleiner. Normaler Text ist jetzt 18 px gross, kleiner mindestens 15 px. Weil die Grössen als Tokens an einer Stelle stehen, musste ich dafür kaum Klassen ändern.
 
-**Grau und kursiv.** Das passt zu einem einzelnen Satz, aber nicht zu ganzen Absätzen. Längere Texte sind jetzt hell und gerade. Grau bleibt für Nebensachen wie den Untertitel.
+**Grau und kursiv.** Das passt zu einem einzelnen Satz, aber nicht zu ganzen Absätzen. Längere Texte sind jetzt hell und gerade. Das gilt auch für den Satz auf der Startseite. Grau bleibt für Nebensachen wie den Untertitel im Lebenslauf.
 
 Grösserer Text braucht mehr Platz. Damit die Seiten trotzdem möglichst ins Fenster passen, sind dafür einige Abstände kleiner geworden.
 

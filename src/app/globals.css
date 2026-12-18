@@ -3,7 +3,7 @@
 /* Breite UND Höhe, weil ein gedrehtes Handy so breit wie ein Tablet, aber sehr niedrig ist */
 @custom-variant phone-landscape (@media (width >= 40rem) and (height < 37.5rem));
 @custom-variant tablet (@media (width >= 48rem) and (height >= 37.5rem));
-@custom-variant desktop (@media (width >= 80rem) and (height >= 37.5rem));
+@custom-variant desktop (@media (width >= 80rem) and (height >= 48rem));
 
 /* Design-Tokens aus dem Figma-Styleguide */
 @theme {
@@ -91,7 +91,7 @@
 
 /* Blendet den Zeitstrahl dort aus, wo Titel und Stepper stehen */
 @utility mask-zeitstrahl {
-  --titel: 24px, transparent 40px 120px, black 144px;
+  --titel: 8px, transparent 24px 106px, black 112px;
   --stepper: calc(100% - 116px), transparent calc(100% - 100px) calc(100% - 40px), black calc(100% - 24px);
   mask-image: linear-gradient(black var(--titel), black var(--stepper));
 

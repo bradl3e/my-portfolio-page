@@ -6,7 +6,7 @@ import Navigation from "@/components/Navigation";
 export default function MainLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <div className="flex flex-1 flex-col items-center px-5 sm:px-8 desktop:p-16">
-      <main className="flex w-full flex-1 flex-col items-center justify-center py-6 tablet:py-12 desktop:py-6">
+      <main className="flex w-full flex-1 flex-col items-center justify-center py-6">
         {children}
       </main>
       <div className="hidden pb-12 tablet:block desktop:pb-0">
