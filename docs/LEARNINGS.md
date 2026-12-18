@@ -21,6 +21,7 @@ Hier halte ich fest, was ich beim Bau meiner Portfolio-Seite über Next.js, Reac
 17. [Deployment mit GitHub Actions](#17-deployment-mit-github-actions)
 18. [Echte Inhalte](#18-echte-inhalte)
 19. [Lesbarkeit](#19-lesbarkeit)
+20. [Daten von GitHub](#20-daten-von-github)
 
 ## 1. Server und Client Components
 
@@ -585,3 +586,45 @@ Grösserer Text braucht mehr Platz. Damit die Seiten trotzdem möglichst ins Fen
 Zwei Fehler habe ich erst später bemerkt, weil ich nur die üblichen Fenstergrössen angeschaut hatte. Dazwischen lief die E-Mail-Adresse aus ihrer Kachel, und in der letzten Station verschwand eine Zeile hinter der Navigation. Die vier Kontakte stehen jetzt erst ab Desktop nebeneinander, vorher zwei mal zwei. Der Text der Stationen sitzt auf schmalen Fenstern etwas höher. Daraus habe ich gelernt, auch die Grössen dazwischen zu testen und nicht nur typische Geräte.
 
 Quellen: [Kontrast nach WCAG](https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Understanding_WCAG/Perceivable/Color_contrast), [`@utility`](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-utilities), [`--alpha()`](https://tailwindcss.com/docs/functions-and-directives), [Theme-Variablen](https://tailwindcss.com/docs/theme), [Responsive Design](https://tailwindcss.com/docs/responsive-design)
+
+## 20. Daten von GitHub
+
+Auf „Über mich“ zeigt ein Diagramm, in wie vielen meiner GitHub-Projekte welche Sprache vorkommt. Diese Zahlen schreibe ich nicht selbst auf, sie kommen von der GitHub API.
+
+### Wann die Daten geladen werden
+
+Die Seite wird als fertige Dateien auf GitHub Pages abgelegt. Darum fragt `lib/github.ts` schon beim Build nach und nicht erst im Browser. Das hat drei Vorteile: Besucher müssen nicht auf eine Antwort warten, GitHub bekommt nicht bei jedem Besuch Anfragen, und das Token bleibt geheim. Der Nachteil ist, dass sich die Zahlen erst beim nächsten Deployment ändern. Für so ein Diagramm reicht das.
+
+`"force-cache"` sagt Next.js, dass es Antworten behalten soll. Lokal wird GitHub so nicht bei jedem Neuladen gefragt. Beim Deployment beginnt der Build ohne diesen Speicher und holt alles frisch.
+
+### Das Token
+
+Fast alle meine Repositories sind privat, ohne Anmeldung sieht man sie nicht. Dafür gibt es ein Token, das nur Metadaten lesen darf. Mit ihm könnte also niemand meinen Code öffnen. Es liegt als Secret bei GitHub, und `deploy.yml` gibt es nur an den Build weiter.
+
+Es ist ein Repository secret und kein Environment secret. Das Environment `github-pages` gehört nämlich zum Job `deploy`, die Daten werden aber im Job `build` geladen.
+
+Auch die Namen der privaten Projekte sollen nirgends auftauchen. `ladeProgrammiersprachen()` gibt deshalb nur die gezählten Sprachen zurück. In den fertigen Dateien habe ich nachgesehen, dass weder Namen noch Token drinstehen.
+
+### Seitenweise laden und zusammenzählen
+
+GitHub schickt höchstens 100 Repositories auf einmal. Gibt es mehr, steht im Header `link` die Adresse der nächsten Seite. Die `while`-Schleife folgt ihr, bis keine mehr kommt. Bei mir reicht eine Seite, aber so stimmt das Ergebnis auch später noch.
+
+Danach wird jedes Projekt nach seinen Sprachen gefragt. `Promise.all()` schickt diese Anfragen gleichzeitig los, das geht schneller als eine nach der anderen. Am Schluss zählt `rollups()` aus D3, wie oft jede Sprache vorkommt.
+
+Ich zähle Projekte und nicht die Menge Code. GitHub würde auch die Anzahl Bytes liefern, aber Jupyter Notebooks speichern ihre Ausgaben mit und wären dadurch viel zu gross.
+
+Klappt die Abfrage nicht, gibt die Funktion `null` zurück, und der Abschnitt fehlt einfach. Ein Ausfall bei GitHub soll nicht verhindern, dass ich die Seite veröffentlichen kann.
+
+### Das Diagramm
+
+Es sind Balken und kein Kreis, weil ein Projekt oft mehrere Sprachen enthält. Die Teile ergeben zusammen also kein Ganzes. Der graue Balken dahinter steht für alle Projekte.
+
+D3 könnte das Diagramm auch selbst zeichnen. Dann würden aber D3 und React beide das HTML verändern. Darum rechnet D3 nur: `scaleLinear()` macht aus einer Anzahl eine Breite, `scaleBand()` verteilt die Zeilen. Das SVG schreibt React. Weil beides beim Build passiert, muss der Browser D3 gar nicht laden.
+
+Die Balken wachsen, sobald man zu ihnen scrollt. Das macht `whileInView` von Motion. Mit dem Import aus `motion/react-client` geht das auch in einer Server Component.
+
+### Die Navigation bleibt stehen
+
+„Über mich“ ist jetzt länger als das Fenster, und die Navigation wäre erst ganz unten erschienen. Mit `sticky` bleibt sie am unteren Rand stehen. Eine dunkle Fläche dahinter sorgt dafür, dass zwischen den Buttons kein Text durchscheint.
+
+Quellen: [Daten laden](https://nextjs.org/docs/app/getting-started/fetching-data), [fetch in Next.js](https://nextjs.org/docs/app/api-reference/functions/fetch), [Umgebungsvariablen](https://nextjs.org/docs/app/guides/environment-variables), [Repositories auflisten](https://docs.github.com/en/rest/repos/repos), [Pagination](https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api), [Rechte für Tokens](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens), [Secrets in Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets), [Promise.all](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all), [D3 mit React](https://d3js.org/getting-started), [rollups](https://d3js.org/d3-array/group), [scaleLinear](https://d3js.org/d3-scale/linear), [scaleBand](https://d3js.org/d3-scale/band), [Motion in Server Components](https://motion.dev/docs/react-installation), [whileInView](https://motion.dev/docs/react-scroll-animations)

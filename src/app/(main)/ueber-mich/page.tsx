@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import foto from "@/assets/brad.jpeg";
+import SprachenDiagramm from "@/components/SprachenDiagramm";
 import { kanaele } from "@/data/kontakt";
+import { ladeProgrammiersprachen } from "@/lib/github";
 
 export const metadata: Metadata = { title: "Über mich" };
 
-export default function UeberMichPage() {
+export default async function UeberMichPage() {
+  const programmiersprachen = await ladeProgrammiersprachen();
+
   return (
     <div className="flex w-full max-w-[1200px] flex-col gap-8 tablet:gap-6">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:gap-8 desktop:gap-10">
@@ -56,6 +60,18 @@ export default function UeberMichPage() {
           ))}
         </ul>
       </section>
+
+      {programmiersprachen && (
+        <section className="textflaeche grid gap-6 landscape:grid-cols-[1fr_2fr] landscape:gap-10">
+          <div className="space-y-2">
+            <h2 className="text-title">Womit ich programmiere</h2>
+            <p>
+              So viele meiner {programmiersprachen.anzahlProjekte} GitHub-Projekte enthalten die Sprache.
+            </p>
+          </div>
+          <SprachenDiagramm {...programmiersprachen} />
+        </section>
+      )}
     </div>
   );
 }
