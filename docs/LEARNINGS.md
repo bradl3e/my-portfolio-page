@@ -1,6 +1,12 @@
 # Learnings
 
-Hier halte ich fest, was ich beim Bau meiner Portfolio-Seite über Next.js, React, TypeScript und Tailwind gelernt habe. Oft war meine erste Annahme falsch oder nur halb richtig. Deshalb schreibe ich auch auf, was ich zuerst dachte.
+Hier halte ich fest, was ich beim Bau meiner Portfolio-Seite gelernt habe und warum ich mich wie entschieden habe. Oft war meine erste Annahme falsch oder nur halb richtig. Deshalb schreibe ich auch auf, was ich zuerst dachte.
+
+Die Kapitel folgen ungefähr der Reihenfolge, in der die Seite entstanden ist. Was das Projekt ist und wie man es startet, steht im [README](../README.md), der Ablauf vom ersten Entwurf bis zur fertigen Seite in der [Roadmap](ROADMAP.md).
+
+## Inhalt
+
+**Grundlagen**
 
 1. [Server und Client Components](#1-server-und-client-components)
 2. [TypeScript](#2-typescript)
@@ -10,15 +16,27 @@ Hier halte ich fest, was ich beim Bau meiner Portfolio-Seite über Next.js, Reac
 6. [Schrift einbinden](#6-schrift-einbinden)
 7. [Bilder und statischer Export](#7-bilder-und-statischer-export)
 8. [Titel und Beschreibung der Seite](#8-titel-und-beschreibung-der-seite)
+
+**Die Seiten**
+
 9. [Eine Vorlage für alle Projekte](#9-eine-vorlage-für-alle-projekte)
 10. [HTML, das auch ohne Design Sinn ergibt](#10-html-das-auch-ohne-design-sinn-ergibt)
 11. [Der Lebenslauf als Zeitstrahl](#11-der-lebenslauf-als-zeitstrahl)
 12. [Über mich und 404-Seite](#12-über-mich-und-404-seite)
+
+**Responsive und Bewegung**
+
 13. [Responsive: Handy, Tablet, Desktop](#13-responsive-handy-tablet-desktop)
 14. [Motion: der Linie folgen](#14-motion-der-linie-folgen)
 15. [Das Cover wächst zur Detailseite](#15-das-cover-wächst-zur-detailseite)
 16. [Überblenden und Einblenden](#16-überblenden-und-einblenden)
+
+**Veröffentlichung**
+
 17. [Deployment mit GitHub Actions](#17-deployment-mit-github-actions)
+
+**Inhalte und Daten**
+
 18. [Echte Inhalte](#18-echte-inhalte)
 19. [Lesbarkeit](#19-lesbarkeit)
 20. [Daten von GitHub](#20-daten-von-github)
@@ -38,7 +56,15 @@ Das hat auch Nachteile:
 - Eine Server Component kann einer Client Component keine normalen Funktionen als Props übergeben.
 - Eine Client Component kann keine Server Component importieren. Sie kann sie aber als `children` bekommen.
 
-Im Projekt gibt es zwei Client Components. `Navigation.tsx` fragt mit `usePathname()` ab, auf welcher Seite man gerade ist. `Header.tsx` merkt sich mit `useState`, ob das Menü auf dem Handy offen ist. Beides geht nur mit `"use client"`.
+Im Projekt beginnen darum nur sechs Dateien mit `"use client"`:
+
+- `Navigation` fragt mit `usePathname()` ab, auf welcher Seite man gerade ist.
+- `Header` merkt sich mit `useState`, ob das Menü auf dem Handy offen ist.
+- `Zeitstrahl` und `ListenLinie` bewegen sich im Lebenslauf, siehe [Kapitel 14](#14-motion-der-linie-folgen).
+- `ProjektListe` weiss, wie weit man gescrollt hat, siehe [Kapitel 18](#18-echte-inhalte).
+- `Plattenspieler` reagiert auf die Musik, siehe [Kapitel 21](#21-der-plattenspieler).
+
+Alle Seiten und Layouts selbst sind Server Components.
 
 Quellen: [Server and Client Components](https://nextjs.org/docs/app/getting-started/server-and-client-components), [usePathname](https://nextjs.org/docs/app/api-reference/functions/use-pathname)
 
@@ -71,10 +97,11 @@ Aus demselben Grund liegen auch die Daten und Bilder nicht in `app/`. Next.js sc
 |---|---|
 | `src/app/` | nur Seiten und Layouts, also alles, was mit URLs zu tun hat |
 | `src/components/` | Bausteine, die mehrere Seiten verwenden können |
+| `src/lib/` | Anbindung von GitHub und Spotify |
 | `src/data/` | Texte und Inhalte, ohne Aussehen |
 | `src/assets/` | Bilder, die importiert werden |
 
-`data` und `assets` sind keine besonderen Namen, man könnte sie auch anders nennen. Bei den Projekten zahlt sich die Trennung aus: Die Übersicht und die Detailseiten brauchen dieselben Daten, darum gehören sie zu keiner der beiden Seiten allein.
+`lib`, `data` und `assets` sind keine besonderen Namen, man könnte sie auch anders nennen. Bei den Projekten zahlt sich die Trennung aus: Die Übersicht und die Detailseiten brauchen dieselben Daten, darum gehören sie zu keiner der beiden Seiten allein.
 
 Importiert wird mit `@/`, zum Beispiel `@/data/projekte`. Das ist eine Abkürzung für den Ordner `src/` und steht unter `paths` in der `tsconfig.json`. Sonst müsste ich je nach Ordner `../../../data/projekte` schreiben, und beim Verschieben einer Datei wäre der Pfad falsch.
 
@@ -102,7 +129,7 @@ In der Navigation stehen die vier Links in einer Liste, und `map()` macht aus je
 
 Eine eigene Komponente lohnt sich, wenn etwas mehrmals vorkommt oder eine Datei sonst unübersichtlich wird. `ProjektCover` gibt es zum Beispiel, weil die Karte und die Detailseite dasselbe zeigen: das Bild oder, falls keines da ist, die Nummer. Die Regel dafür steht so nur einmal im Code.
 
-Der Button ist eigentlich ein Link, denn er führt immer zu einer anderen Seite. Darum steckt `Link` von Next.js darin und kein `<button>`. `Link` ist ein erweitertes `<a>`: Es lädt die nächste Seite im Voraus und wechselt, ohne alles neu zu laden. Beginnt die Adresse mit `http`, führt sie auf eine fremde Seite. Dann öffnet der Button einen neuen Tab, damit das Portfolio offen bleibt.
+Der Button sieht aus wie ein Button, ist aber meistens ein Link, denn er führt zu einer anderen Seite. Darum steckt `Link` von Next.js darin. Ein echtes `<button>` wird er nur, wenn er etwas auf der gleichen Seite auslöst, siehe [Kapitel 18](#18-echte-inhalte). `Link` ist ein erweitertes `<a>`: Es lädt die nächste Seite im Voraus und wechselt, ohne alles neu zu laden. Beginnt die Adresse mit `http`, führt sie auf eine fremde Seite. Dann öffnet der Button einen neuen Tab, damit das Portfolio offen bleibt.
 
 Quellen: [Props](https://react.dev/learn/passing-props-to-a-component), [Listen](https://react.dev/learn/rendering-lists), [Bedingtes Anzeigen](https://react.dev/learn/conditional-rendering), [Link](https://nextjs.org/docs/app/api-reference/components/link)
 
@@ -117,7 +144,7 @@ Die Farben und Schriftgrössen aus meinem Figma-Styleguide stehen in `globals.cs
 | `--color-accent` | `text-accent`, `bg-accent` |
 | `--text-display` | `text-display` |
 
-Ändert sich eine Farbe, muss ich sie so nur an einer Stelle anpassen. Bei den Schriftgrössen hilft das auch für Handy und Tablet, siehe Kapitel 13.
+Ändert sich eine Farbe, muss ich sie so nur an einer Stelle anpassen. Bei den Schriftgrössen hilft das auch für Handy und Tablet, siehe [Kapitel 13](#13-responsive-handy-tablet-desktop).
 
 Zwei Dinge, auf die man achten muss:
 
@@ -255,7 +282,7 @@ Am Anfang kam der Lebenslauf so auch ganz ohne `"use client"` aus. Seit der Anim
 
 Technisch ist es dasselbe wie bei den Projekten: eine Vorlage `[station]`, und `generateStaticParams()` erzeugt die Seiten. Werte aus der URL sind immer Text, deshalb macht `Number()` daraus eine Zahl. Die Nummer steht nicht in `src/data/lebenslauf.ts`, sie ergibt sich aus der Reihenfolge. Füge ich eine Station ein, stimmt die Nummerierung automatisch.
 
-Nur `/lebenslauf` ohne Nummer gibt es nicht. Eine Weiterleitung in der `next.config.mjs` braucht einen Server und geht beim statischen Export nicht. Darum führt die Navigation direkt zu `/lebenslauf/1`.
+Die Navigation führt direkt zu `/lebenslauf/1`. Wer nur `/lebenslauf` eintippte, sah zuerst die 404-Seite. Eine Weiterleitung in der `next.config.mjs` braucht einen Server und geht beim statischen Export nicht. Darum gibt es dort eine kleine Seite, die mit `redirect()` zur ersten Station weiterleitet. Das passiert erst im Browser, weil GitHub Pages nur fertige Dateien ausliefert.
 
 ### Die Linien
 
@@ -266,8 +293,6 @@ Im Design wechseln sich zwei Formen ab: Bei ungeraden Stationen steht der Text l
 Beim Testen liess sich plötzlich kein Button mehr anklicken, obwohl alles richtig aussah. Der unsichtbare Kasten um die Linien lag über der ganzen Seite und fing die Klicks ab. Darum haben Titel und Stepper `z-10` und liegen so über dem Kasten. Umgekehrt ginge es auch, dann könnte man aber den Text der Station nicht mehr markieren.
 
 Auf schmalen Tablets hat die Seite eine Mindesthöhe von 700 px. Der Text braucht dort mehr Zeilen und würde in niedrigen Fenstern sonst in den Stepper laufen. Dann scrollt man lieber ein wenig.
-
-Die Stationen haben die Adressen `/lebenslauf/1` bis `/lebenslauf/5`. Wer nur `/lebenslauf` eintippt, sah zuerst die 404-Seite. Darum gibt es dort eine kleine Seite, die mit `redirect()` zur ersten Station weiterleitet. Ein Server könnte das direkt beantworten, GitHub Pages liefert aber nur fertige Dateien aus. Die Weiterleitung passiert deshalb erst im Browser.
 
 ### Der Stepper
 
@@ -281,9 +306,11 @@ Quellen: [redirect](https://nextjs.org/docs/app/api-reference/functions/redirect
 
 ### Über mich
 
-Im Figma-Prototyp gab es eine reine Kontaktseite mit vier grossen Kacheln. Das war viel Platz für vier Links, und über mich stand fast nichts. Deshalb habe ich daraus „Über mich“ gemacht: oben ein Bild und ein Text, unten die Kontakte in klein.
+Im Figma-Prototyp gab es eine reine Kontaktseite mit vier grossen Kacheln. Das war viel Platz für vier Links, und über mich stand fast nichts. Deshalb habe ich daraus „Über mich“ gemacht: oben ein Bild und ein Text, darunter die Kontakte in klein.
 
-Überlegt habe ich mir auch, die Seite scrollbar zu machen. Home und Projekte füllen aber genau das Fenster, und so ist es hier auch. Ausserdem sieht man die Kontakte dann sofort. Damit das bei verschiedenen Fenstern aufgeht, hat das Bild keine feste Grösse: Ab Tablet-Grösse ist es einen Viertel so breit wie der Inhalt (`tablet:w-1/4`). Der Titel steht neben dem Bild und nicht darüber, das spart Platz. Als der echte Text länger wurde, habe ich die Kontaktkacheln von 96 auf 56 px Höhe verkleinert. Name und Adresse stehen jetzt nebeneinander statt untereinander.
+Zuerst sollte die Seite wie Home und Projekte genau ins Fenster passen, damit man die Kontakte sofort sieht. Darum hat das Bild keine feste Grösse: Ab Tablet-Grösse ist es einen Viertel so breit wie der Inhalt (`tablet:w-1/4`). Der Titel steht neben dem Bild und nicht darüber, das spart Platz. Als der echte Text länger wurde, habe ich die Kontaktkacheln von 96 auf 56 px Höhe verkleinert. Name und Adresse stehen jetzt nebeneinander statt untereinander.
+
+Später kamen unter den Kontakten noch ein Diagramm ([Kapitel 20](#20-daten-von-github)) und ein Plattenspieler ([Kapitel 21](#21-der-plattenspieler)) dazu. Seither muss man scrollen. Das Wichtigste steht aber weiterhin ganz oben.
 
 Die Adresse ist `/ueber-mich` mit „ue“. Umlaute gehen in einer URL zwar, werden beim Kopieren aber oft zu Zeichen wie `%C3%BC`.
 
@@ -570,13 +597,13 @@ Im Lebenslauf für Bewerbungen stehen Telefonnummer, Geburtsdatum und eine Refer
 
 Das kleine Bild im Browser-Tab war noch das von Next.js. Liegt eine Datei `icon.svg` direkt in `app/`, verwendet Next.js automatisch diese. Ich habe den orangen Kreis aus dem Zeitstrahl genommen. Als SVG bleibt er in jeder Grösse scharf. Das Logo am Rand erscheint nur beim Entwickeln, `devIndicators: false` schaltet es ab.
 
-Quellen: [`<button>` und `<a>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button), [scrollTo](https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo), [useScroll](https://motion.dev/docs/react-use-scroll), [useMotionValueEvent](https://motion.dev/docs/react-use-motion-value-event), [useLayoutEffect](https://react.dev/reference/react/useLayoutEffect), [grid-auto-flow](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/grid-auto-flow), [Scroll Snap](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll_snap), [scrollbar-width](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scrollbar-width), [useRef](https://react.dev/reference/react/useRef), [id](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/id), [Server Components als children](https://nextjs.org/docs/app/getting-started/server-and-client-components), [Bildformate](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types), [App Icons](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/app-icons), [devIndicators](https://nextjs.org/docs/app/api-reference/config/next-config-js/devIndicators)
+Quellen: [`<button>` und `<a>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/a#onclick_events), [scrollTo](https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollTo), [useScroll](https://motion.dev/docs/react-use-scroll), [useMotionValueEvent](https://motion.dev/docs/react-use-motion-value-event), [useLayoutEffect](https://react.dev/reference/react/useLayoutEffect), [grid-auto-flow](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/grid-auto-flow), [Scroll Snap](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll_snap), [scrollbar-width](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/scrollbar-width), [useRef](https://react.dev/reference/react/useRef), [id](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/id), [Server Components als children](https://nextjs.org/docs/app/getting-started/server-and-client-components), [Bildformate](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types), [App Icons](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/app-icons), [devIndicators](https://nextjs.org/docs/app/api-reference/config/next-config-js/devIndicators)
 
 ## 19. Lesbarkeit
 
 Die langen Texte bei den Projekten, im Lebenslauf und bei „Über mich“ waren anstrengend zu lesen. Mein erster Gedanke war, dass die Schriftfarbe falsch ist. Der Kontrast war aber gut: Grauer Text hatte mindestens 6:1, empfohlen sind 4.5:1. Es lag an drei anderen Dingen.
 
-**Die Sterne.** Sie lagen mitten im Text und sahen aus wie Punkte oder Kommas. Darum liegt hinter längeren Texten jetzt eine dunkle Fläche, die den Hintergrund zu 88 % abdeckt. Der Galaxy-Hintergrund bleibt rundherum sichtbar. Die Fläche heisst `textflaeche` und steht als `@utility` in der `globals.css`, weil drei Stellen sie brauchen.
+**Die Sterne.** Sie lagen mitten im Text und sahen aus wie Punkte oder Kommas. Darum liegt hinter längeren Texten jetzt eine dunkle Fläche, die den Hintergrund zu 88 % abdeckt. Der Galaxy-Hintergrund bleibt rundherum sichtbar. Die Fläche heisst `textflaeche` und steht als `@utility` in der `globals.css`, weil mehrere Stellen sie brauchen.
 
 **Die Grösse.** Im Figma-Design waren kleine Texte 13 und 14 px gross, einzelne sogar 12 px. Iosevka ist eine schmale Schrift und wirkt dadurch noch kleiner. Normaler Text ist jetzt 18 px gross, kleiner mindestens 15 px. Weil die Grössen als Tokens an einer Stelle stehen, musste ich dafür kaum Klassen ändern.
 
@@ -628,7 +655,7 @@ Die Balken wachsen, sobald man zu ihnen scrollt. Das macht `whileInView` von Mot
 
 „Über mich“ ist jetzt länger als das Fenster, und die Navigation wäre erst ganz unten erschienen. Mit `sticky` bleibt sie am unteren Rand stehen. Eine dunkle Fläche dahinter sorgt dafür, dass zwischen den Buttons kein Text durchscheint.
 
-Quellen: [Daten laden](https://nextjs.org/docs/app/getting-started/fetching-data), [fetch in Next.js](https://nextjs.org/docs/app/api-reference/functions/fetch), [Umgebungsvariablen](https://nextjs.org/docs/app/guides/environment-variables), [Repositories auflisten](https://docs.github.com/en/rest/repos/repos), [Pagination](https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api), [Rechte für Tokens](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens), [Secrets in Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets), [Promise.all](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all), [D3 mit React](https://d3js.org/getting-started), [rollups](https://d3js.org/d3-array/group), [scaleLinear](https://d3js.org/d3-scale/linear), [scaleBand](https://d3js.org/d3-scale/band), [Motion in Server Components](https://motion.dev/docs/react-installation), [whileInView](https://motion.dev/docs/react-scroll-animations)
+Quellen: [Daten laden](https://nextjs.org/docs/app/getting-started/fetching-data), [fetch in Next.js](https://nextjs.org/docs/app/api-reference/functions/fetch), [Umgebungsvariablen](https://nextjs.org/docs/app/guides/environment-variables), [Repositories auflisten](https://docs.github.com/en/rest/repos/repos), [Pagination](https://docs.github.com/en/rest/using-the-rest-api/using-pagination-in-the-rest-api), [Rechte für Tokens](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens), [Secrets in Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets), [Promise.all](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all), [D3 mit React](https://d3js.org/getting-started#d3-in-react), [rollups](https://d3js.org/d3-array/group), [scaleLinear](https://d3js.org/d3-scale/linear), [scaleBand](https://d3js.org/d3-scale/band), [Motion in Server Components](https://motion.dev/docs/react-installation#nextjs), [whileInView](https://motion.dev/docs/react-scroll-animations)
 
 ## 21. Der Plattenspieler
 
@@ -656,4 +683,4 @@ Das Script meldet sich nur ein einziges Mal, wenn es bereit ist. Wechselt man di
 
 Sie ist ein SVG aus ein paar Kreisen. Auf dem Desktop und dem Handy bleibt sie so gleich scharf. Die Drehung ist eine CSS-Animation. Bei Pause wird sie mit `animation-play-state` angehalten und nicht entfernt, sonst würde die Platte zurück an den Anfang springen. Ist „Bewegung reduzieren“ eingestellt, dreht sie sich nicht.
 
-Quellen: [iFrame API](https://developer.spotify.com/documentation/embeds/tutorials/using-the-iframe-api), [Methoden und Ereignisse](https://developer.spotify.com/documentation/embeds/references/iframe-api), [Regeln für Entwickler](https://developer.spotify.com/policy), [Nutzungsbedingungen](https://developer.spotify.com/terms), [DOM mit Refs](https://react.dev/learn/manipulating-the-dom-with-refs), [animation-play-state](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-play-state), [Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise)
+Quellen: [iFrame API](https://developer.spotify.com/personal/documentation/embeds/tutorials/using-the-iframe-api), [Methoden und Ereignisse](https://developer.spotify.com/personal/documentation/embeds/references/iframe-api), [Regeln für Entwickler](https://developer.spotify.com/policy), [Nutzungsbedingungen](https://developer.spotify.com/terms), [DOM mit Refs](https://react.dev/learn/manipulating-the-dom-with-refs), [animation-play-state](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-play-state), [Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise)
