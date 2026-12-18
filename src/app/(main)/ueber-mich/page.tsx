@@ -38,7 +38,7 @@ export default function UeberMichPage() {
 
       <section className="space-y-2">
         <h2 className="text-label font-medium text-secondary uppercase">Kontakt</h2>
-        <ul className="grid gap-4 sm:grid-cols-2 tablet:landscape:grid-cols-4">
+        <ul className="grid gap-4 sm:grid-cols-2 desktop:grid-cols-4">
           {kanaele.map(({ name, detail, href }) => (
             <li key={name}>
               {/* <a> statt Link, weil alle Ziele ausserhalb der Website liegen */}

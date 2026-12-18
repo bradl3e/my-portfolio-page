@@ -342,7 +342,9 @@ Im Code steht überall nur `text-display`. Das klappt, weil Tailwind die Grösse
 
 ### Das Menü auf dem Handy
 
-Der `Header` merkt sich mit `useState`, ob das Menü offen ist. Ein Klick auf den Button ändert den Wert, und React zeichnet den Header neu. Offen liegt er mit `fixed inset-0` über der ganzen Seite.
+Der `Header` merkt sich mit `useState`, ob das Menü offen ist. Ein Klick auf den Button ändert den Wert, und React zeichnet den Header neu. Das offene Menü füllt mit `fixed` den ganzen Platz unter der Kopfzeile.
+
+Zuerst war beim Öffnen der ganze Header `fixed`. Im Lebenslauf lag dann der Titel über dem X, und man konnte das Menü nicht mehr schliessen. Das hatte zwei Gründe. Ein Element mit `fixed` braucht keinen Platz mehr, darum rutschte die Seite nach oben. Und der Titel hatte wie der Header `z-10`. Bei gleichem Wert liegt das Element oben, das später im HTML steht. Jetzt ist der Header offen `sticky`, so behält er seinen Platz, und mit `z-20` liegt er immer zuoberst.
 
 Der Header steht im Root-Layout und bleibt beim Seitenwechsel bestehen. Das Menü würde also offen bleiben, wenn man auf einen Link tippt. Darum schliesst es der Klick gleich mit. Für Screenreader sagt `aria-expanded`, ob das Menü offen ist, und der Button heisst je nach Zustand „Menü öffnen“ oder „Menü schliessen“.
 
@@ -352,7 +354,7 @@ Die Links selbst kommen aus derselben `Navigation` wie auf dem Desktop. Sie steh
 
 Auf dem Handy wäre der Zeitstrahl mit einer Station pro Seite mühsam. Deshalb zeigt `StationenListe` dort alle fünf Stationen untereinander, und der Stepper fällt weg. Der Text einer Station ist in beiden Fällen gleich, darum hat er eine eigene Komponente: `StationText`.
 
-Quellen: [Responsive Design](https://tailwindcss.com/docs/responsive-design), [Eigene Varianten](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-variants), [Theme-Variablen](https://tailwindcss.com/docs/theme), [Media Queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using), [useState](https://react.dev/reference/react/useState), [Layouts](https://nextjs.org/docs/app/getting-started/layouts-and-pages), [aria-expanded](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-expanded)
+Quellen: [position](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/position), [z-index und Stapelreihenfolge](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Positioned_layout/Stacking_context), [Responsive Design](https://tailwindcss.com/docs/responsive-design), [Eigene Varianten](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-variants), [Theme-Variablen](https://tailwindcss.com/docs/theme), [Media Queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Media_queries/Using), [useState](https://react.dev/reference/react/useState), [Layouts](https://nextjs.org/docs/app/getting-started/layouts-and-pages), [aria-expanded](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-expanded)
 
 ## 14. Motion: der Linie folgen
 
@@ -477,7 +479,7 @@ In den `@keyframes` steht nur `from`, also unsichtbar und 16 px tiefer. Das Ende
 
 Die Wartezeit kommt aus `[animation-delay:150ms]`. Die Tailwind-Klasse `delay-150` sieht passend aus, gilt aber nur für `transition`. Beim ersten Versuch erschien trotzdem alles gleichzeitig: `animation` ist eine Kurzform und setzt auch die Verzögerung, nämlich auf 0. Weil `motion-safe:animate-erscheinen` im fertigen CSS weiter unten stand, gewann die 0. Mit `motion-safe:` vor beiden Klassen stimmt die Reihenfolge.
 
-Im Menü blenden nur die Links ein, nicht der dunkle Hintergrund. Der Header wird beim Öffnen zu einer Fläche über der ganzen Seite, und dahinter rutscht der Inhalt nach oben. Das würde man durch einen halb durchsichtigen Hintergrund sehen.
+Im Menü blenden nur die Links ein, nicht der dunkle Hintergrund. Sonst würde man kurz die Seite durch das halb durchsichtige Menü sehen. Die Variante `*:` gibt die Animation an das Element im Menü weiter, darum braucht es kein zusätzliches `<div>`.
 
 `motion-safe:` bedeutet, dass die Klasse nur gilt, wenn niemand „Bewegung reduzieren“ eingestellt hat. Das Überblenden der Seiten schaltet dann die Media Query aus [Kapitel 15](#15-das-cover-wächst-zur-detailseite) ab.
 
@@ -485,7 +487,7 @@ Im Menü blenden nur die Links ein, nicht der dunkle Hintergrund. Der Header wir
 
 Bewegte Sterne, Schreibmaschinen-Text und Maus-Effekte. Sie erklären nichts, laufen ständig und lenken vom Inhalt ab.
 
-Quellen: [template.js](https://nextjs.org/docs/app/api-reference/file-conventions/template), [`<ViewTransition>`](https://react.dev/reference/react/ViewTransition), [Eigene Animationen in Tailwind](https://tailwindcss.com/docs/animation#customizing-your-theme), [transition-delay](https://tailwindcss.com/docs/transition-delay), [motion-safe](https://tailwindcss.com/docs/hover-focus-and-other-states#prefers-reduced-motion), [@keyframes](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@keyframes), [animation-fill-mode](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-fill-mode), [animation-delay](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-delay), [animation](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation)
+Quellen: [Variante `*:`](https://tailwindcss.com/docs/hover-focus-and-other-states#styling-direct-children), [template.js](https://nextjs.org/docs/app/api-reference/file-conventions/template), [`<ViewTransition>`](https://react.dev/reference/react/ViewTransition), [Eigene Animationen in Tailwind](https://tailwindcss.com/docs/animation#customizing-your-theme), [transition-delay](https://tailwindcss.com/docs/transition-delay), [motion-safe](https://tailwindcss.com/docs/hover-focus-and-other-states#prefers-reduced-motion), [@keyframes](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@keyframes), [animation-fill-mode](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-fill-mode), [animation-delay](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation-delay), [animation](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/animation)
 
 ## 17. Deployment mit GitHub Actions
 
@@ -576,4 +578,6 @@ Die langen Texte bei den Projekten, im Lebenslauf und bei „Über mich“ waren
 
 Grösserer Text braucht mehr Platz. Damit die Seiten trotzdem möglichst ins Fenster passen, sind dafür einige Abstände kleiner geworden.
 
-Quellen: [Kontrast nach WCAG](https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Understanding_WCAG/Perceivable/Color_contrast), [`@utility`](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-utilities), [`--alpha()`](https://tailwindcss.com/docs/functions-and-directives), [Theme-Variablen](https://tailwindcss.com/docs/theme)
+Zwei Fehler habe ich erst später bemerkt, weil ich nur die üblichen Fenstergrössen angeschaut hatte. Dazwischen lief die E-Mail-Adresse aus ihrer Kachel, und in der letzten Station verschwand eine Zeile hinter der Navigation. Die vier Kontakte stehen jetzt erst ab Desktop nebeneinander, vorher zwei mal zwei. Der Text der Stationen sitzt auf schmalen Fenstern etwas höher. Daraus habe ich gelernt, auch die Grössen dazwischen zu testen und nicht nur typische Geräte.
+
+Quellen: [Kontrast nach WCAG](https://developer.mozilla.org/en-US/docs/Web/Accessibility/Guides/Understanding_WCAG/Perceivable/Color_contrast), [`@utility`](https://tailwindcss.com/docs/adding-custom-styles#adding-custom-utilities), [`--alpha()`](https://tailwindcss.com/docs/functions-and-directives), [Theme-Variablen](https://tailwindcss.com/docs/theme), [Responsive Design](https://tailwindcss.com/docs/responsive-design)

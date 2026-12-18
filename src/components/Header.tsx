@@ -12,8 +12,8 @@ export default function Header() {
 
   return (
     <header
-      className={`flex flex-wrap content-start items-center justify-between px-5 py-4 sm:px-8 sm:py-2 tablet:hidden ${
-        isOpen ? "fixed inset-0 z-10 bg-canvas sm:static sm:bg-transparent" : ""
+      className={`flex items-center justify-between px-5 py-4 sm:px-8 sm:py-2 tablet:hidden ${
+        isOpen ? "sticky top-0 z-20 bg-canvas sm:static sm:bg-transparent" : ""
       }`}
     >
       <Link href="/" onClick={closeMenu} className="text-title">
@@ -33,11 +33,13 @@ export default function Header() {
         </svg>
       </button>
 
-      {/* Ein Klick auf einen Link schliesst das Menü */}
+      {/* Füllt offen den ganzen Platz unter der Kopfzeile. Ein Klick auf einen Link schliesst das Menü */}
       <div
         id="menu"
         onClick={closeMenu}
-        className={`w-full pt-10 sm:block sm:w-auto sm:pt-0 ${isOpen ? "motion-safe:animate-erscheinen" : "hidden"}`}
+        className={`fixed inset-x-0 top-20 bottom-0 bg-canvas px-5 pt-10 motion-safe:*:animate-erscheinen sm:static sm:block sm:bg-transparent sm:p-0 sm:*:animate-none ${
+          isOpen ? "" : "hidden"
+        }`}
       >
         <Navigation />
       </div>
